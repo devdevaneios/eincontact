@@ -80,6 +80,7 @@ type=selrecip|class=fmselect|label=Department|data=Choose one,Sales,sales@exampl
 
 - After the hint, write each name followed by its e-mail. The addresses never appear on the page.
 - The choice is always required. Use only one `selrecip` per form.
+- No e-mail for a department? Leave its place empty: `Sales,,Support,support@example.com`.
 - If a department has no valid e-mail, the message goes to the general address. Keep a real address in the **E-mail address that receives the messages** preference, even if it used to be `selrecip`.
 
 ## Known limits
@@ -133,6 +134,7 @@ type=selrecip|class=fmselect|label=Setor|data=Escolha,Vendas,vendas@example.com,
 
 - Depois do aviso, escreva cada nome seguido do e-mail. Os endereços nunca aparecem na página.
 - A escolha é sempre obrigatória. Use só um `selrecip` por formulário.
+- Setor sem e-mail? Deixe o lugar vazio: `Vendas,,Suporte,suporte@example.com`.
 - Setor sem e-mail válido: a mensagem vai para o e-mail geral. Mantenha um endereço de verdade na preferência **E-mail para enviar as mensagens**, mesmo que antes ela fosse `selrecip`.
 
 ### Limites conhecidos

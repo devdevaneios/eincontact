@@ -836,18 +836,35 @@ function _MD_DDFM_gen_file($item) {
 
 
 // Separa o aviso inicial dos setores: nome => e-mail
+// Item com @ é e-mail e nunca aparece na página, mesmo com a configuração errada
 function _MD_DDFM_sectors($data) {
 
 	$parts = _MD_DDFM_options($data);
+	$is_mail = fn($i) => strpos($parts[$i] ?? '', '@') !== FALSE;
 	$sectors = array();
 
-	for ($i = 1; $i < count($parts); $i += 2) {
-		if ($parts[$i] !== '') {
-			$sectors[$parts[$i]] = $parts[$i + 1] ?? '';
+	for ($i = 1; $i < count($parts); $i++) {
+
+		$name = $parts[$i];
+
+		if ($name === '' || $is_mail($i)) {
+			continue;
+		}
+
+		$sectors[$name] = '';
+
+		// Sem @ no próximo item e com @ no seguinte: o próximo já é outro setor
+		if ($is_mail($i + 1) || !$is_mail($i + 2)) {
+			$sectors[$name] = $parts[++$i] ?? '';
 		}
 	}
 
-	return array($parts[0], $sectors);
+	// E-mail logo depois do aviso: ordem desconhecida, então tudo vai ao e-mail geral
+	if ($is_mail(1)) {
+		$sectors = array_fill_keys(array_keys($sectors), '');
+	}
+
+	return array($is_mail(0) ? '' : $parts[0], $sectors);
 }
 
 
