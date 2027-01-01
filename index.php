@@ -835,44 +835,39 @@ function _MD_DDFM_gen_file($item) {
 }
 
 
+// Separa o aviso inicial dos setores: nome => e-mail
+function _MD_DDFM_sectors($data) {
+
+	$parts = _MD_DDFM_options($data);
+	$sectors = array();
+
+	for ($i = 1; $i < count($parts); $i += 2) {
+		if ($parts[$i] !== '') {
+			$sectors[$parts[$i]] = $parts[$i + 1] ?? '';
+		}
+	}
+
+	return array($parts[0], $sectors);
+}
+
+
+
 function _MD_DDFM_gen_selrecip($item) {
 
-	// type=selrecip|class=|label=|data=User1,user1@domain.com,User2 etc..
+	// type=selrecip|class=|label=|data=(hint),User1,user1@domain.com,User2 etc..
 
 	global $form_submitted, $form_input, $show_required;
 
 	$req_text = ($show_required) ? '<span class="required">' . _MD_DDFM_REQUIREDTAG . '</span> ' : '';
 
-	$gen = "";
+	list($hint, $sectors) = _MD_DDFM_sectors($item['data']);
+	$chosen = $form_submitted ? ($form_input['fm_selrecip'] ?? '') : '';
 
-//	$gen .= '<p class="fieldwrap"><label>' . $req_text . $item['label'] . '</label><select class="' . $item['class'] . '" name="fm_selrecip">' . "\n";
-	$gen .= '<p class="fieldwrap">';
-	
+	$gen = '<p class="fieldwrap"><label for="fm_selrecip">' . $req_text . $item['label'] . '</label>' . "\n";
+	$gen .= '<select class="' . $item['class'] . '" name="fm_selrecip" id="fm_selrecip">' . "\n";
 
-	$data = explode(",", trim($item['data']));
-
-
-	$gen .= '<option';
-	if ($form_submitted) {
-		if (trim($form_input['fm_selrecip']) == $data[0]) {
-			$gen .= ' selected="selected"';
-		}
-	}
-	$gen .= ' >' . $data[0] . '</option>' . "\n";
-
-
-
-	for ($i = 1; $i < sizeof($data); $i+=2) {
-
-		$gen .= '<option';
-
-		if ($form_submitted) {
-			if (trim($form_input['fm_selrecip']) == $data[$i]) {
-				$gen .= ' selected="selected"';
-			}
-		}
-
-		$gen .= ' >' . $data[$i] . '</option>' . "\n";
+	foreach (array_merge(array($hint), array_keys($sectors)) as $name) {
+		$gen .= '<option' . ((string)$name === $chosen ? ' selected="selected"' : '') . '>' . htmlspecialchars($name) . '</option>' . "\n";
 	}
 
 	$gen .= '</select></p>' . "\n\n";
@@ -1313,24 +1308,33 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					//  type=selrecip|class=|label=|data=(select),User1,user1@domain.com,User2 etc..
 
-					$data = explode(",", trim($fs['data']));
-					
-					$t = _MD_DDFM_stripslashes($form_input['fm_selrecip']);
+					// O destino sai sempre da configuração, nunca do que o visitante enviou
 
-					if (($t == "") || ($t == $data[0])) {
+					list($hint, $sectors) = _MD_DDFM_sectors($fs['data']);
+
+					$t = $form_input['fm_selrecip'] ?? '';
+
+					if (($t === '') || ($t === $hint)) {
 
 						$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
+						$t = '';
 
-					} else {
+					} else if (!is_string($t) || !isset($sectors[$t])) {
 
-						for ($i = 1; $i < count($data); $i+=2) {
+						$errors[] = _MD_DDFM_INVALIDINPUT . " '" . $fs['label'] . "'";
+						$t = '';
 
-							if ($data[$i] == $t) {
-								$sel_recip = $data[$i+1];
-							}
-						}
+					} else if (dd_is_valid_email($sectors[$t])) {
 
-					}	
+						$sel_recip = $sectors[$t];
+
+					}
+
+					$csv .= str_replace($save_delimiter, ' ', $t) . $save_delimiter;
+					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
+					$message_structure = _MD_DDFM_str_replace('fm_selrecip', $t, $message_structure);
+					$auto_reply_message = _MD_DDFM_str_replace('fm_selrecip', $t, $auto_reply_message);
+					$sent_message = _MD_DDFM_str_replace('fm_selrecip', _MD_DDFM_bsafe($t), $sent_message);
 
 					break;
 
@@ -1373,7 +1377,8 @@ function _MD_DDFM_gen_selrecip($item) {
 				$mail_message = wordwrap($mail_message, 70);
 			}
 
-			if ($recipients == 'selrecip') {
+			// Setor sem e-mail válido: a mensagem vai para o e-mail geral
+			if ($sel_recip) {
 				$recipients = $sel_recip;
 			}
 

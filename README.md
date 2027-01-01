@@ -56,6 +56,7 @@ Keep `fm_name` and `fm_email`: they identify the sender.
 | `checkbox` | check boxes | `data=field,text,CHECKED,REQUIRED,...` |
 | `radio` | one choice | `data=text,text,text`, `default` |
 | `select` | list | `data=hint,text,text`, `multi=true` |
+| `selrecip` | list of departments | `data=hint,name,e-mail,name,e-mail` |
 | `file` | attachment | `allowed=pdf,txt` |
 | `verify` | image code | |
 | `openfieldset`, `closefieldset` | group of fields | `legend` |
@@ -69,11 +70,22 @@ In a `select`, **the first option is only a hint**, such as "Choose one". A requ
 - Start an option with `#` to make it a group title: `data=Choose one,#Europe,Lisbon,Madrid`
 - An option cannot contain a comma.
 
+### Departments
+
+With `selrecip`, people choose a department and the message goes only to its e-mail address:
+
+```
+type=selrecip|class=fmselect|label=Department|data=Choose one,Sales,sales@example.com,Support,support@example.com
+```
+
+- After the hint, write each name followed by its e-mail. The addresses never appear on the page.
+- The choice is always required. Use only one `selrecip` per form.
+- If a department has no valid e-mail, the message goes to the general address. Keep a real address in the **E-mail address that receives the messages** preference, even if it used to be `selrecip`.
+
 ## Known limits
 
 - Only logged-in users can open the form.
 - Each message includes the sender's IP address and host name.
-- The `selrecip` field type does not work yet.
 - The first labels and the success message are in Portuguese. Change them in the preferences.
 
 Found something else? [Open an issue](https://github.com/devdevaneios/eincontact/issues).
@@ -111,11 +123,22 @@ No `select`, **a primeira opção é só um aviso**, como "Escolha". A lista obr
 - Comece com `#` para criar um título de grupo: `data=Escolha,#Europa,Lisboa,Madri`
 - Uma opção não pode conter vírgula.
 
+#### Setores
+
+No `selrecip`, a pessoa escolhe um setor e a mensagem vai só para o e-mail dele:
+
+```
+type=selrecip|class=fmselect|label=Setor|data=Escolha,Vendas,vendas@example.com,Suporte,suporte@example.com
+```
+
+- Depois do aviso, escreva cada nome seguido do e-mail. Os endereços nunca aparecem na página.
+- A escolha é sempre obrigatória. Use só um `selrecip` por formulário.
+- Setor sem e-mail válido: a mensagem vai para o e-mail geral. Mantenha um endereço de verdade na preferência **E-mail para enviar as mensagens**, mesmo que antes ela fosse `selrecip`.
+
 ### Limites conhecidos
 
 - Só usuários logados abrem o formulário.
 - Cada mensagem leva o endereço IP e o nome da máquina de quem enviou.
-- O campo `selrecip` ainda não funciona.
 
 ---
 
