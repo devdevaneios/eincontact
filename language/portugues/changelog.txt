@@ -3,6 +3,7 @@ Proxima versao:
 - removido o que so funcionava editando o index.php: resposta automatica, arquivo de dados, formulario manual, modelo de mensagem e modo avulso
 - campo de endereco de site (ver=url): so o formato e conferido, e enderecos https sao aceitos; o servidor nao acessa mais o endereco
 - campos do formulario: linha vazia, texto solto, opcao que falta e espaco depois da virgula nao geram mais aviso do PHP nem perdem a escolha
+- arquivo anexado: HTML no nome do arquivo nao volta mais cru na tela, e falha de envio nao aparece mais como "arquivo muito grande"
 
 Versao 0.8.0 2027/01/01:
 =================================

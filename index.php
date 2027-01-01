@@ -1,5 +1,6 @@
 <?php
 use XoopsModules\Eincontact\Fields;
+use XoopsModules\Eincontact\Upload;
 
 include_once dirname(dirname(dirname(__FILE__))) . DIRECTORY_SEPARATOR . 'mainfile.php';
 require_once __DIR__ . '/include/common.php';
@@ -249,6 +250,12 @@ function dd_is_valid_email($email) {
 /* Check for injection characters */
 function _MD_DDFM_injection_chars($s) {
 	return preg_match('/\r|\n|%0a|%0d/i', $s) === 1;
+}
+
+
+// Texto do visitante ou rótulo dentro do HTML; entidade que já veio pronta fica como está
+function _MD_DDFM_escape($text, $quotes = ENT_NOQUOTES) {
+	return htmlspecialchars($text, $quotes | ENT_SUBSTITUTE, _CHARSET, false);
 }
 
 
@@ -752,7 +759,6 @@ function _MD_DDFM_gen_selrecip($item) {
 		$mail_message = "";
 
 		$attached_files = array();
-		$attached_index = 0;
 
 		$sel_recip = NULL;
 
@@ -1016,68 +1022,19 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					// type=file|class=|label=|fieldname=|[req=]|[allowed=1,2,3]
 
-					if ((strtolower($fs['req']) == 'true') && (($_FILES[$fs['fieldname']]['name'] == ""))) { 
-						$errors[] = _MD_DDFM_MISSINGFILE . " '" . $fs['label'] . "'";
+					$file = $_FILES[$fs['fieldname']] ?? array();
+					$error = Upload::error($fs, $file, $max_file_size);
+					$t = '';
+
+					if ($error != '') {
+						$errors[] = $error;
+					} else if (($file['name'] ?? '') != '') {
+						$t = $file['name'];
+						$attached_files[] = array('file' => $t, 'tmpfile' => $file['tmp_name']);
+						$mail_message .= _MD_DDFM_ATTACHED . $msg_field_sep . $t . $msg_field_line_end;
 					}
-					
 
-					$allowed = array();
-
-					if (trim($fs['allowed']) != "") {
-						$allowed = (array)explode(",", trim(strtolower($fs['allowed'])));
-					}
-
-					if (($_FILES[$fs['fieldname']]['name'] != "") && ((int)$_FILES[$fs['fieldname']]['size'] == 0)) {
-
-							$errors[] = _MD_DDFM_FILETOOBIG . ' ' . $_FILES[$fs['fieldname']]['name'];
-
-					} else if ($_FILES[$fs['fieldname']]['tmp_name'] != "") {
-
-						if (($_FILES[$fs['fieldname']]['error'] == UPLOAD_ERR_OK) && ($_FILES[$fs['fieldname']]['size'] > 0)) {
-
-							$origfilename = $_FILES[$fs['fieldname']]['name'];
-							$filename = explode(".", $_FILES[$fs['fieldname']]['name']);
-							$filenameext = $filename[count($filename) - 1];
-							unset($filename[count($filename) - 1]);
-							$filename = implode(".", $filename);
-							$filename = substr($filename, 0, 15) . "." . $filenameext;
-							$file_ext_allow = TRUE;
-
-							if (count($allowed) > 0) {
-
-								$file_ext_allow = FALSE;
-								
-								for ($x = 0; $x < count($allowed); $x++) { 
-									if (strtolower($filenameext) == strtolower($allowed[$x])) {
-										$file_ext_allow = TRUE;
-									}
-								} 
-							}
-							if ($file_ext_allow) {
-
-								if((int)$_FILES[$fs['fieldname']]['size'] < $max_file_size) {
-
-									$attached_files[$attached_index]['file'] = $_FILES[$fs['fieldname']]['name']; 
-									$attached_files[$attached_index]['tmpfile'] = $_FILES[$fs['fieldname']]['tmp_name']; 
-									$attached_files[$attached_index]['content_type'] = $_FILES[$fs['fieldname']]['type']; 
-									$attached_index++;
-
-									$mail_message .= _MD_DDFM_ATTACHED . $msg_field_sep . $_FILES[$fs['fieldname']]['name'] . "\n\n"; 
-
-									$sent_message = _MD_DDFM_str_replace($fs['fieldname'], $_FILES[$fs['fieldname']]['name'], $sent_message);					
-
-								} else { 
-									$errors[] = _MD_DDFM_FILETOOBIG . ' ' . $_FILES[$fs['fieldname']]['name'];
-								}
-							} else { 
-								$errors[] = _MD_DDFM_INVALIDEXT . ' ' . $_FILES[$fs['fieldname']]['name'];
-							}
-						} else { 
-							$errors[] = _MD_DDFM_UPLOADERR . ' ' . $_FILES[$fs['fieldname']]['name'];
-						}
-					} 
-
-					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
+					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_escape($t, ENT_QUOTES), $sent_message);
 
 					break;
 
@@ -1140,7 +1097,7 @@ function _MD_DDFM_gen_selrecip($item) {
 			$o .= '<div class="ddfmwrap"><div class="ddfmerrors">' . _MD_DDFM_ERRORMSG . '</div>';
 			$o .= '<div class="errorlist">';
 			foreach ($errors as $err) {
-				$o .= $err . '<br />';
+				$o .= _MD_DDFM_escape($err) . '<br />';
 			}
 			$o .= '</div><div style="clear:both;"><!-- --></div></div>';
 	
