@@ -1,6 +1,7 @@
 Proxima versao:
 =================================
 - rotulos viraram dicas: campo obrigatorio sem preencher fica vazio, e o texto digitado volta intacto depois de um erro
+- campo select volta a funcionar: uma ou varias escolhas, conferidas no servidor
 
 Versao 0.7.0 2027/01/01:
 =================================

@@ -41,6 +41,7 @@ One field per line in the **Form fields** preference. Options are separated by `
 type=text|class=fmtext|label=Name|fieldname=fm_name|max=100|req=true
 type=text|class=fmtext|label=Email|fieldname=fm_email|max=100|req=true|ver=email
 type=textarea|class=fmtextarea|label=Message|fieldname=fm_message|max=1000|rows=6|req=true
+type=select|class=fmselect|label=Subject|fieldname=fm_subject|req=true|data=Choose one,Sales,Support
 type=file|class=fmfile|label=File|fieldname=fm_file|req=false|allowed=pdf,txt
 type=verify|class=fmverify|label=Verification
 ```
@@ -54,16 +55,25 @@ Keep `fm_name` and `fm_email`: they identify the sender.
 | `password` | hidden text | `max`, `confirm=true` |
 | `checkbox` | check boxes | `data=field,text,CHECKED,REQUIRED,...` |
 | `radio` | one choice | `data=text,text,text`, `default` |
+| `select` | list | `data=hint,text,text`, `multi=true` |
 | `file` | attachment | `allowed=pdf,txt` |
 | `verify` | image code | |
 | `openfieldset`, `closefieldset` | group of fields | `legend` |
 | `fullblock`, `halfblock` | free text | `text` |
 
+### Lists
+
+In a `select`, **the first option is only a hint**, such as "Choose one". A required list refuses it, so never start the list with a real option.
+
+- `multi=true` lets people pick several options. This list has no hint: every option counts.
+- Start an option with `#` to make it a group title: `data=Choose one,#Europe,Lisbon,Madrid`
+- An option cannot contain a comma.
+
 ## Known limits
 
 - Only logged-in users can open the form.
 - Each message includes the sender's IP address and host name.
-- The `select` and `selrecip` field types do not work yet.
+- The `selrecip` field type does not work yet.
 - The first labels and the success message are in Portuguese. Change them in the preferences.
 
 Found something else? [Open an issue](https://github.com/devdevaneios/eincontact/issues).
@@ -89,11 +99,23 @@ Requer XOOPS 2.7.0 e PHP 8.2 ou maiores. O servidor precisa enviar e-mail pela f
 
 Um campo por linha na preferência **Campos do formulário**, com as opções separadas por `|`. O exemplo e a tabela de tipos estão em [Form fields](#form-fields). Mantenha `fm_name` e `fm_email`: eles identificam quem enviou.
 
+#### Listas
+
+```
+type=select|class=fmselect|label=Assunto|fieldname=fm_assunto|req=true|data=Escolha,Vendas,Suporte
+```
+
+No `select`, **a primeira opção é só um aviso**, como "Escolha". A lista obrigatória a recusa, então nunca comece a lista por uma opção de verdade.
+
+- `multi=true` permite marcar várias opções. Essa lista não tem aviso: todas as opções valem.
+- Comece com `#` para criar um título de grupo: `data=Escolha,#Europa,Lisboa,Madri`
+- Uma opção não pode conter vírgula.
+
 ### Limites conhecidos
 
 - Só usuários logados abrem o formulário.
 - Cada mensagem leva o endereço IP e o nome da máquina de quem enviou.
-- Os campos `select` e `selrecip` ainda não funcionam.
+- O campo `selrecip` ainda não funciona.
 
 ---
 

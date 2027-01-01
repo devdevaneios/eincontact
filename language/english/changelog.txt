@@ -1,6 +1,7 @@
 Next version:
 =================================
 - field labels are now hints: an untouched required field is empty, and typed text comes back unchanged after an error
+- select field works again: one or several choices, checked on the server
 
 Version 0.7.0 2027/01/01:
 =================================

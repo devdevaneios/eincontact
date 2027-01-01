@@ -63,6 +63,16 @@ form.ddfm input {
 	-webkit-border-radius: 9px;
 	border-radius: 9px;
 }
+form.ddfm select {
+	color: #333;
+	width: 506px;
+	margin-bottom: 15px;
+	padding: 3px 3px 3px 15px;
+	display: block;
+	background-color: #f1f3f4;
+	border: 0;
+	border-radius: 9px;
+}
 form.ddfm .fmtextarea {
 	color: #333;
 	width: 514px;

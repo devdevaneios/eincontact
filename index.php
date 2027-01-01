@@ -775,73 +775,33 @@ function _MD_DDFM_gen_select($item) {
 
 	$req_text = (($show_required) && ($item['req'] == 'true')) ? '<span class="required">' . _MD_DDFM_REQUIREDTAG . '</span> ' : '';
 
-	$gen = "";
+	$multi = strtolower($item['multi']) == 'true';
+	$chosen = $form_submitted ? (array)$form_input[$item['fieldname']] : array();
 
-//	$gen .= '<p class="fieldwrap"><label>' . $req_text . $item['label'] . '</label><select class="' . $item['class'] . '" name="' . $item['fieldname'];
-	$gen .= '<p class="fieldwrap">';
-
-	if ($item['multi'] == 'true') {
-		$gen .= '[]';
-	}
-
-	$gen .= '"';
-
-	if ($item['multi'] == 'true') {
-		$gen .= ' multiple="multiple"';
-	}
-
-	$gen .= '>' . "\n";
-	
-	$c = 1;
+	$gen = '<p class="fieldwrap"><label for="' . $item['fieldname'] . '">' . $req_text . $item['label'] . '</label>' . "\n";
+	$gen .= '<select class="' . $item['class'] . '" name="' . $item['fieldname'] . ($multi ? '[]' : '') . '" id="' . $item['fieldname'] . '"' . ($multi ? ' multiple="multiple"' : '') . '>' . "\n";
 
 	$og = FALSE;
 
-	$data = explode(",", trim($item['data']));
+	foreach (array_map('trim', explode(",", $item['data'])) as $option) {
 
-	for ($i = 0; $i < sizeof($data); $i++) {
-
-		if (substr($data[$i], 0, 1) == '#' ) {
+		if (substr($option, 0, 1) == '#') {
 
 			if ($og) {
-				$gen .= '</optgroup>' . "\n";	
+				$gen .= '</optgroup>' . "\n";
 			}
-			$gen .= '<optgroup label="' . ltrim($data[$i], '#') . '">' . "\n";
+			$gen .= '<optgroup label="' . htmlspecialchars(ltrim($option, '#')) . '">' . "\n";
 			$og = TRUE;
 
 		} else {
 
-			$gen .= '<option';
-
-			if ($form_submitted) {
-		
-				if ($item['multi'] == 'true') {
-
-					foreach ((array)$form_input[$item['fieldname']] as $ii) {
-
-						if ($data[$i] == $ii) {
-							$gen .= ' selected="selected"';
-						}
-					}
-			
-				} else {
-
-					if (trim($form_input[$item['fieldname']]) == $data[$i]) {
-						$gen .= ' selected="selected"';
-					}
-
-				}
-			} 
-
-			$gen .= ' >' . $data[$i] . '</option>' . "\n";
+			$gen .= '<option' . (in_array($option, $chosen, true) ? ' selected="selected"' : '') . '>' . htmlspecialchars($option) . '</option>' . "\n";
 		}
-
-		$c++;
 	}
 
 	if ($og) {
-		$gen .= '</optgroup>' . "\n";	
-		$og = FALSE;
-	} 
+		$gen .= '</optgroup>' . "\n";
+	}
 
 	$gen .= '</select></p>' . "\n\n";
 
@@ -1044,7 +1004,7 @@ function _MD_DDFM_gen_selrecip($item) {
 			$fsindex++;
 
 			// check for fields used in vars
-			if (isset($form_input[$fs['fieldname']])) {
+			if (is_string($form_input[$fs['fieldname']])) { // lista de várias escolhas chega como array
 				$sender_name = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_stripslashes($form_input[$fs['fieldname']]), $sender_name);
 				$sender_email = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_stripslashes($form_input[$fs['fieldname']]), $sender_email);
 				$email_subject = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_stripslashes($form_input[$fs['fieldname']]), $email_subject);
@@ -1237,50 +1197,33 @@ function _MD_DDFM_gen_selrecip($item) {
 					//  type=select|class=|label=|fieldname=|multi=(TRUEFALSE)|data=
 					//    (#group),(text),(text),(#group),(text),(text)
 
-					$data = explode(",", trim($fs['data']));
+					// Com uma escolha só, a primeira opção é o aviso ("Escolha") e não vale como resposta
 
-					if (strtolower($fs['multi']) != 'true') {				
+					$multi = strtolower($fs['multi']) == 'true';
+					$options = array_values(array_filter(array_map('trim', explode(",", $fs['data'])), fn($o) => substr($o, 0, 1) != '#'));
 
-						$t = _MD_DDFM_stripslashes($form_input[$fs['fieldname']]);
+					$t = $form_input[$fs['fieldname']];
+					$chosen = array_filter((array)$t, fn($v) => $v !== '' && ($multi || $v !== $options[0]));
+					$unknown = array_filter($chosen, fn($v) => !in_array($v, $options, true));
 
-						if ((strtolower($fs['req']) == 'true') && (($t == "") || ($t == $first_item))) {
+					if ($unknown || (!$multi && is_array($t))) {
 
-							$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
+						$errors[] = _MD_DDFM_INVALIDINPUT . " '" . $fs['label'] . "'";
+						$chosen = array();
 
-						}
-					
-						$csv .= str_replace($save_delimiter, ' ', $t) . $save_delimiter;
-						$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-						$message_structure = _MD_DDFM_str_replace($fs['fieldname'], $t, $message_structure);
-						$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], $t, $auto_reply_message);
-						$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
+					} else if ((strtolower($fs['req']) == 'true') && !$chosen) {
 
+						$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
 
-					} else { // multi = true
-	
-						$t = (array)$form_input[$fs['fieldname']];
-
-						if ((count($t) == 1) && ($t[0] == '')) {
-							unset($t[0]);
-						}
-
-						if ((strtolower($fs['req']) == 'true') && (count($t) == 0)) {
-							$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
-						}
-						
-						$tmp_msg = array();
-
-						foreach ($t as $tt) {
-							if ($tt != "") $tmp_msg[] = $tt;
-						}
-
-						$csv .= str_replace($save_delimiter, ' ', implode(', ', $tmp_msg)) . $save_delimiter;
-						$mail_message .= $fs['label'] . $msg_field_sep . implode(', ', $tmp_msg) . $msg_field_line_end;
-						$message_structure = _MD_DDFM_str_replace($fs['fieldname'], implode(', ', $tmp_msg), $message_structure);
-						$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], implode(', ', $tmp_msg), $auto_reply_message);
-						$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe(implode(', ', $tmp_msg)), $sent_message);
-				
 					}
+
+					$t = implode(', ', $chosen);
+
+					$csv .= str_replace($save_delimiter, ' ', $t) . $save_delimiter;
+					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
+					$message_structure = _MD_DDFM_str_replace($fs['fieldname'], $t, $message_structure);
+					$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], $t, $auto_reply_message);
+					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
 
 					break;
 
