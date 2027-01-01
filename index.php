@@ -1,5 +1,6 @@
 <?php
 use XoopsModules\Eincontact\Fields;
+use XoopsModules\Eincontact\Sender;
 use XoopsModules\Eincontact\Validator;
 
 include_once dirname(dirname(dirname(__FILE__))) . DIRECTORY_SEPARATOR . 'mainfile.php';
@@ -122,8 +123,6 @@ $re_private_key = $xoopsModuleConfig['eincontact_re_private'];
 */
 
 
-if (!defined('PHP_EOL')) define ('PHP_EOL', strtoupper(substr(PHP_OS,0,3) == 'WIN') ? "\r\n" : "\n");
-
 
 $verify_method = strtolower($verify_method);
 
@@ -222,123 +221,6 @@ function _MD_DDFM_escape($text, $quotes = ENT_NOQUOTES) {
 function _MD_DDFM_bsafe($input) {
 	return htmlspecialchars(stripslashes($input));
 }
-
-
-
-
-function _MD_DDFM_injection_test($str) { 
-	$tests = array("/bcc\:/i", "/Content\-Type\:/i", "/Mime\-Version\:/i", "/cc\:/i", "/from\:/i", "/to\:/i", "/Content\-Transfer\-Encoding\:/i"); 
-	return preg_replace($tests, "", $str); 
-} 
-
-
-
-function _MD_DDFM_send_mail($recipients, $sender_name, $sender_email, $email_subject, $email_msg, $attachments = false) {
-
-	$extra_recips = '';
-
-	// generate recipient data from list
-	if (strpos($recipients, '|')) {
-
-		$rdata = array();
-		$ri = 0;
-		$rtmp = explode('|', $recipients);
-		foreach ($rtmp as $rd) {
-			if (trim($rd) != "") {
-				list($m, $e) = (array)explode("=", trim($rd), 2);
-				$rdata[$ri]['m'] = trim(strtolower($m));
-				$rdata[$ri]['e'] = trim($e);
-				$ri++;
-			}
-		}	
-
-		rsort($rdata);
-
-		$r_to = array();
-		$extra_recips = "";
-		foreach ($rdata as $r) { 
-			if ($r['m'] == 'to') $r_to[] = $r['e'];	
-			if ($r['m'] == 'cc') $extra_recips .= 'Cc: ' . $r['e'] . PHP_EOL;		
-			if ($r['m'] == 'bcc') $extra_recips .= 'Bcc: ' . $r['e'] . PHP_EOL;	
-		}
-		$send_to = implode(', ', $r_to);
-	
-	} else {
-		$send_to = trim($recipients);
-	}
-
-
-	$sender_name = _MD_DDFM_injection_test($sender_name);
-	$sender_email = _MD_DDFM_injection_test($sender_email);
-	$email_subject = _MD_DDFM_injection_test($email_subject);
-
-
-	if (trim($sender_name) == "") {
-		$sender_name = 'Anonymous';
-	}
-	if (trim($sender_email) == "") {
-		$sender_email = 'user@domain.com';
-	}
-	if (trim($email_subject) == "") {
-		$email_subject = 'Contact Form';
-	}
-
-
-	$mime_boundary = md5(time()); 
-
-	$headers = '';
-	$msg = '';
-
-
-	$headers .= 'From: ' . $sender_name . ' <' . $sender_email . '>' . PHP_EOL;
-	$headers .= $extra_recips;
-	$headers .= 'Reply-To: ' . $sender_name . ' <' . $sender_email . '>' . PHP_EOL;
-	$headers .= 'Return-Path: ' . $sender_name . ' <' . $sender_email . '>' . PHP_EOL;
-	$headers .= "Message-ID: <" . time() . "ddfm@" . $_SERVER['SERVER_NAME'] . ">" . PHP_EOL;
-	$headers .= 'X-Sender-IP: ' . $_SERVER["REMOTE_ADDR"] . PHP_EOL;
-	$headers .= "X-Mailer: PHP v" . phpversion() . PHP_EOL;
-
-	$headers .= 'MIME-Version: 1.0' . PHP_EOL;
-//	$headers .= 'Content-Type: multipart/related; boundary="' . $mime_boundary . '"';
-	$headers .= 'Content-Type: multipart/mixed; boundary="' . $mime_boundary . '"';
-
-	$msg .= '--' . $mime_boundary . PHP_EOL;
-	$msg .= 'Content-Type: text/plain; charset="' . _CHARSET . '"' . PHP_EOL;
-	$msg .= 'Content-Transfer-Encoding: 8bit' . PHP_EOL . PHP_EOL;
-
-	$msg .= $email_msg . PHP_EOL . PHP_EOL;
-
-	if (count($attachments) > 0) {
-
-		for ($i = 0; $i < count($attachments); $i++) { 
-
-			if (is_file($attachments[$i]['tmpfile'])) {
-
-			$handle = fopen($attachments[$i]['tmpfile'], 'rb');
-			$f_contents = fread($handle, filesize($attachments[$i]['tmpfile'])); 
-			$f_contents = chunk_split(base64_encode($f_contents));
-			fclose($handle);		
-
-			$msg .= '--' . $mime_boundary . PHP_EOL;
-			$msg .= 'Content-Type: application/octet-stream; name="' . $attachments[$i]['file'] . '"' . PHP_EOL;
-			$msg .= 'Content-Transfer-Encoding: base64' . PHP_EOL;
-			$msg .= 'Content-Disposition: attachment; filename="' . $attachments[$i]['file'] . '"' . PHP_EOL . PHP_EOL; 
-			$msg .= $f_contents . PHP_EOL . PHP_EOL;
-
-			}
-       
-		}
-	}
-
-	$msg .= '--' . $mime_boundary . '--' . PHP_EOL . PHP_EOL;
-
-	@ini_set('sendmail_from', $sender_email);
-	$send_status = mail($send_to, $email_subject, $msg, $headers);
-	@ini_restore('sendmail_from');
-
-	return $send_status;
-}
-
 
 
 
@@ -784,7 +666,7 @@ function _MD_DDFM_gen_selrecip($item) {
 			}
 
 
-				if (_MD_DDFM_send_mail($recipients, $texts['fm_name'] ?? '', $texts['fm_email'] ?? '', $email_subject, $mail_message, $sent->files)) {
+				if (Sender::send($recipients, $texts['fm_name'] ?? '', $texts['fm_email'] ?? '', $email_subject, $mail_message, $sent->files)) {
 		
 					$o .= $sent_message;
 	

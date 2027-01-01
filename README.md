@@ -22,7 +22,7 @@
 | XOOPS | 2.7.0 | 2.7.7 |
 | PHP | 8.2, with GD for the image code | 8.4 |
 
-The server must be able to send e-mail with the PHP `mail()` function.
+Messages are sent with the e-mail settings of your XOOPS site: PHP `mail()`, sendmail or SMTP. The sender is your site, and replies go to the visitor.
 
 ## Install
 
@@ -104,7 +104,7 @@ Found something else? [Open an issue](https://github.com/devdevaneios/eincontact
 3. No painel, abra **Módulos** e instale o **Contato**.
 4. Nas **Preferências** do módulo, informe seu e-mail e ligue a verificação por imagem ou o reCAPTCHA. A proteção contra spam vem desligada.
 
-Requer XOOPS 2.7.0 e PHP 8.2 ou maiores. O servidor precisa enviar e-mail pela função `mail()` do PHP.
+Requer XOOPS 2.7.0 e PHP 8.2 ou maiores. O envio usa a configuração de e-mail do seu XOOPS: `mail()` do PHP, sendmail ou SMTP. O remetente é o seu site, e a resposta vai ao visitante.
 
 **Usava o `contato`?** O nome mudou, e o XOOPS vê um módulo novo. Copie suas preferências, desinstale o antigo e instale este.
 

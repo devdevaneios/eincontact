@@ -5,6 +5,7 @@ Next version:
 - form fields setting: blank lines, loose text, missing options and spaces after commas no longer cause PHP warnings or lose the choice
 - attached file: HTML in the file name is no longer shown raw, and a failed upload says so instead of "too large"
 - data sent in an unexpected format is refused with a message instead of breaking the page (error 500)
+- CHANGE: messages are sent with the XOOPS e-mail settings (mail, sendmail or SMTP). The sender is now your site, and replies go to the visitor. Check your e-mail filters
 
 Version 0.8.0 2027/01/01:
 =================================

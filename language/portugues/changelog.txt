@@ -5,6 +5,7 @@ Proxima versao:
 - campos do formulario: linha vazia, texto solto, opcao que falta e espaco depois da virgula nao geram mais aviso do PHP nem perdem a escolha
 - arquivo anexado: HTML no nome do arquivo nao volta mais cru na tela, e falha de envio nao aparece mais como "arquivo muito grande"
 - dado enviado em formato inesperado e recusado com aviso, em vez de derrubar a pagina (erro 500)
+- MUDANCA: o envio usa a configuracao de e-mail do XOOPS (mail, sendmail ou SMTP). O remetente agora e o seu site, e a resposta vai ao visitante. Confira seus filtros de e-mail
 
 Versao 0.8.0 2027/01/01:
 =================================
