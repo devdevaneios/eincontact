@@ -225,39 +225,14 @@ function _MD_DDFM_str_replace($search, $replace, $subject) {
 	}
 }
 
-/* Check for valid URL */
-function _MD_DDFM_is_valid_url($link) { 
-	if (strpos($link, "http://") === FALSE) {
-		$link = "http://" . $link;
+// Endereço de site: confere só o formato. O servidor nunca acessa o que o visitante digitou
+function _MD_DDFM_is_valid_url($link) {
+	if (!preg_match('/^[a-z][a-z0-9+.-]*:(?!\d)/i', $link)) {
+		$link = 'http://' . $link; // sem esquema: example.com ou example.com:8080
 	}
-	$url_parts = @parse_url($link);
-	if (empty($url_parts["host"])) 
-		return( false );
-	if (!empty($url_parts["path"])) {
-		$documentpath = $url_parts["path"];
-	} else {
-		$documentpath = "/";
-	}
-	if (!empty($url_parts["query"])) {
-		$documentpath .= "?" . $url_parts["query"];
-	}
-	$host = $url_parts["host"];
-	$port = $url_parts["port"] ?? '';
-	if (empty($port)) 
-		$port = "80";
-	$socket = @fsockopen( $host, $port, $errno, $errstr, 30 );
-	if (!$socket) {
-		return(false);
-	} else  {
-		fwrite ($socket, "HEAD ".$documentpath." HTTP/1.0\r\nHost: $host\r\nUser-Agent: DDFMVerify\r\n\r\n");
-		$http_response = fgets( $socket, 22 );
-		if (strpos((string)$http_response, "200 OK") !== false) {
-			return(true);
-			fclose($socket);
-		} else {
-			return(false);
-		}
-	}
+	return preg_match('/^https?:/i', $link)
+		&& filter_var($link, FILTER_VALIDATE_URL)
+		&& str_contains((string)parse_url($link, PHP_URL_HOST), '.');
 }
 
 

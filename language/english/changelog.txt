@@ -1,6 +1,7 @@
 Next version:
 =================================
 - removed what only worked by editing index.php: auto reply, data file, manual form, message template and standalone mode
+- site address field (ver=url): only the format is checked, and https addresses are accepted; the server no longer connects to the address
 
 Version 0.8.0 2027/01/01:
 =================================
