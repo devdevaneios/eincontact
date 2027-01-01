@@ -1,3 +1,7 @@
+Next version:
+=================================
+- removed what only worked by editing index.php: auto reply, data file, manual form, message template and standalone mode
+
 Version 0.8.0 2027/01/01:
 =================================
 - field labels are now hints: an untouched required field is empty, and typed text comes back unchanged after an error

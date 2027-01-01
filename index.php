@@ -30,22 +30,6 @@ $xoTheme->addStylesheet ( XOOPS_URL . '/modules/' . $xoopsModule->getVar("dirnam
 */
 
 
-// STANDALONE OPTION
-// If you plan to use this script by itself (not included from another PHP file), set this 
-// option to TRUE, and it will generate a proper html header and footer. If you want to
-// change the basic header and footer, they are found near the bottom of this script
-
-$standalone = TRUE;
-
-// If you are using the standalone option, enter the relative path to your CSS file so it  
-// can be declared properly in the header
-
-$path_to_css = 'dd-formmailer.css';
-
-// For those of you including this script in another PHP file, be sure to manually
-// add the CSS declaration in the header section of your page:
-//   <link rel="stylesheet" href="(location of dd-formmailer.css)" type="text/css" media="screen" />
-
 // LANGUAGE SETTING 
 // The relative path to the language file you want to use.
 
@@ -55,12 +39,6 @@ $path_to_css = 'dd-formmailer.css';
 // The full URL to dd-formmailer.php (or whatever you have renamed it to)
 
 $script_path = XOOPS_URL.'/modules/' . $xoopsModule->getVar("dirname") . '/index.php';
-
-// FULL URL TO CONTACT PAGE
-// If you are running this script in standalone mode, leave this blank. Otherwise,
-// enter the full URL to the page that is displaying the form
-
-$path_contact_page = '';
 
 // RECIPIENT DATA
 // If you are just sending email to a single address, enter it here. For more advanced
@@ -73,11 +51,6 @@ $recipients = $xoopsModuleConfig['eincontact_email'];
 // Detailed usage instructions can be found on the web page
 
 $form_struct = $xoopsModuleConfig['eincontact_form'];
-
-// MANUAL FORM CODE
-// Advanced users only! please read documentation first
-
-$manual_form_code = '';
 
 // WRAP MESSAGES
 // If enabled, this wraps messages to 70 chars per line (for RFC compliance)
@@ -110,31 +83,11 @@ $email_subject = 'Contato pelo site '.XOOPS_URL;
 
 $max_file_size = 1000000; // in bytes
 
-// MESSAGE STRUCTURE
-// This is an optional setting that allows you to define your own custom message
-// template. More information can be found on the web page. If left blank, the script
-// will generate the message itself, which is generally suitable for most purposes.
-// You use field names in this - they will be replaced with the user input from those fields.
-
-$message_structure = '';
-
 // SUCCESS MESSAGE
 // This is the text shown after the visitor has successfully submitted the form.
 // You use field names in this - they will be replaced with the user input from those fields.
 
 $sent_message = $xoopsModuleConfig['eincontact_formmessage'];
-
-// AUTO REPLY OPTION
-// This optional feature allows you to automatically send a pre-defined auto reply email.
-// To use it, simply specify the name and email address you want the message to be 'from', 
-// as well as a subject and message. To disable, just leave $auto_reply_message blank.
-// You use field names in the message - they will be replaced with the user input from those fields.
-
-
-$auto_reply_name = '';
-$auto_reply_email = '';
-$auto_reply_subject = '';
-$auto_reply_message = '';
 
 // IMAGE VERIFICATION
 // You can disable image verification, use the simple built-in method, or use ReCaptcha
@@ -168,34 +121,6 @@ $re_private_key = $xoopsModuleConfig['eincontact_re_private'];
 
 
 
-// SAVE DATA TO FILE
-// If set to TRUE, the form input will be saved in a delimited file
-
-$save_to_file = FALSE;
-
-// STILL SEND EMAIL
-// If saving the data to a file, still have the script send the email?
-
-$save_email = TRUE;
-
-// DATA PATH
-// The file that will be written to - make sure it has write access
-
-$save_path = 'data.txt';
-
-// DELIMITER
-// Fields will be separated by this character. If this character is found in
-// the actual data, it will be removed.
-
-$save_delimiter = '|';
-
-// NEWLINES
-// Newlines in the data will be replaced by this
-
-$save_newlines = "<br>";
-
-
-
 /*
 ** END OF OPTIONS 
 */
@@ -203,10 +128,6 @@ $save_newlines = "<br>";
 
 if (!defined('PHP_EOL')) define ('PHP_EOL', strtoupper(substr(PHP_OS,0,3) == 'WIN') ? "\r\n" : "\n");
 
-
-if (trim($path_contact_page) == '') {
-	$path_contact_page = $script_path;
-}
 
 $verify_method = strtolower($verify_method);
 
@@ -960,14 +881,12 @@ function _MD_DDFM_gen_selrecip($item) {
 		$form_submitted = TRUE;
 
 		$mail_message = "";
-		$csv = "";
 
 		$attached_files = array();
 		$attached_index = 0;
 
 		$sel_recip = NULL;
 
-		$message_structure = trim($message_structure);
 
 
 
@@ -1059,10 +978,7 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					} 
 
-					$csv .= str_replace($save_delimiter, ' ', $t) . $save_delimiter;
 					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$message_structure = _MD_DDFM_str_replace($fs['fieldname'], $t, $message_structure);
-					$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], $t, $auto_reply_message);
 					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
 
 
@@ -1094,10 +1010,7 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					}
 
-					$csv .= str_replace($save_delimiter, ' ', $t) . $save_delimiter;
 					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$message_structure = _MD_DDFM_str_replace($fs['fieldname'], $t, $message_structure);
-					$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], $t, $auto_reply_message);
 					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
 
 
@@ -1120,10 +1033,7 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					}
 
-					$csv .= str_replace($save_delimiter, ' ', $t) . $save_delimiter;
 					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$message_structure = _MD_DDFM_str_replace($fs['fieldname'], $t, $message_structure);
-					$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], $t, $auto_reply_message);
 					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
 
 
@@ -1178,14 +1088,11 @@ function _MD_DDFM_gen_selrecip($item) {
 
 						if ($t != "") $tmp_msg[] = $t;
 
-						$message_structure = _MD_DDFM_str_replace($data[$i], $t, $message_structure);
-						$auto_reply_message = _MD_DDFM_str_replace($data[$i], $t, $auto_reply_message);
 						$sent_message = _MD_DDFM_str_replace($data[$i], _MD_DDFM_bsafe($t), $sent_message);
 
 
 					}
 
-					$csv .= str_replace($save_delimiter, ' ', implode(', ', $tmp_msg)) . $save_delimiter;
 					$mail_message .= $fs['label'] . $msg_field_sep . implode(', ', $tmp_msg) . $msg_field_line_end;
 
 					break;
@@ -1203,10 +1110,7 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					}
 
-					$csv .= str_replace($save_delimiter, ' ', $t) . $save_delimiter;	
 					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$message_structure = _MD_DDFM_str_replace($fs['fieldname'], $t, $message_structure);
-					$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], $t, $auto_reply_message);
 					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
 
 					break;
@@ -1238,10 +1142,7 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					$t = implode(', ', array_unique($chosen));
 
-					$csv .= str_replace($save_delimiter, ' ', $t) . $save_delimiter;
 					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$message_structure = _MD_DDFM_str_replace($fs['fieldname'], $t, $message_structure);
-					$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], $t, $auto_reply_message);
 					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
 
 					break;
@@ -1296,11 +1197,8 @@ function _MD_DDFM_gen_selrecip($item) {
 									$attached_files[$attached_index]['content_type'] = $_FILES[$fs['fieldname']]['type']; 
 									$attached_index++;
 
-									$csv .= str_replace($save_delimiter, ' ', $_FILES[$fs['fieldname']]['name']) . $save_delimiter;
 									$mail_message .= _MD_DDFM_ATTACHED . $msg_field_sep . $_FILES[$fs['fieldname']]['name'] . "\n\n"; 
 
-									$message_structure = _MD_DDFM_str_replace($fs['fieldname'], $_FILES[$fs['fieldname']]['name'], $message_structure);
-									$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], $_FILES[$fs['fieldname']]['name'], $auto_reply_message);
 									$sent_message = _MD_DDFM_str_replace($fs['fieldname'], $_FILES[$fs['fieldname']]['name'], $sent_message);					
 
 								} else { 
@@ -1314,8 +1212,6 @@ function _MD_DDFM_gen_selrecip($item) {
 						}
 					} 
 
-					$message_structure = _MD_DDFM_str_replace($fs['fieldname'], '', $message_structure);
-					$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], $t, $auto_reply_message);
 					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
 
 					break;
@@ -1347,10 +1243,7 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					}
 
-					$csv .= str_replace($save_delimiter, ' ', $t) . $save_delimiter;
 					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$message_structure = _MD_DDFM_str_replace('fm_selrecip', $t, $message_structure);
-					$auto_reply_message = _MD_DDFM_str_replace('fm_selrecip', $t, $auto_reply_message);
 					$sent_message = _MD_DDFM_str_replace('fm_selrecip', _MD_DDFM_bsafe($t), $sent_message);
 
 					break;
@@ -1364,8 +1257,6 @@ function _MD_DDFM_gen_selrecip($item) {
 
 		// make sure no un-used fieldnames are left in template
 		foreach ($form_struct as $fs) {
-			$message_structure = _MD_DDFM_str_replace($fs['fieldname'], '', $message_structure);
-			$auto_reply_message = _MD_DDFM_str_replace($fs['fieldname'], '', $auto_reply_message);
 			$sent_message = _MD_DDFM_str_replace($fs['fieldname'], '', $sent_message);
 		}
 
@@ -1399,54 +1290,15 @@ function _MD_DDFM_gen_selrecip($item) {
 				$recipients = $sel_recip;
 			}
 
-			// if template exists, use it instead
-			if (strlen(trim($message_structure)) > 0) {
-				$mail_message = $message_structure . "\n\n";
-			}
-
 			if ($show_ip_hostname) {
 				$mail_message .= 'IP: ' . $_SERVER['REMOTE_ADDR'] . "\n" . 'HOST: ' . gethostbyaddr($_SERVER['REMOTE_ADDR']) . "\n";
 			}
 
 
-			$sndmsg = TRUE;
-			if (($save_to_file == TRUE) && ($save_email == FALSE)) {
-				$sndmsg = FALSE;
-			}
-			
-			$csv = str_replace("\n", $save_newlines, $csv);
-			$csv = str_replace("\r", '', $csv);
-			$csv = substr($csv, 0, strlen($csv) - strlen($save_delimiter));
-
-
-			if (is_writable($save_path)) {
-				$handle = fopen($save_path, 'a+');
-				fwrite($handle, $csv . "\n");
-				fclose($handle);
-			}
-
-
-			if ($sndmsg == TRUE) {
-
 				if (_MD_DDFM_send_mail($recipients, $sender_name, $sender_email, $email_subject, $mail_message, $attached_files)) {
 		
 					$o .= $sent_message;
 	
-					$auto_reply_name = trim($auto_reply_name);
-					$auto_reply_email = trim($auto_reply_email);
-					$auto_reply_subject = trim($auto_reply_subject);
-					$auto_reply_message = trim($auto_reply_message);
-	
-					if (($auto_reply_message != "") && (trim($sender_email != ""))) {
-	
-						$auto_reply_header = "";
-						$auto_reply_header .= 'From: ' . $auto_reply_name . ' <' . $auto_reply_email . '>' . PHP_EOL;
-						$auto_reply_header .= 'Reply-To: ' . $auto_reply_name . ' <' . $auto_reply_email . '>' . PHP_EOL;
-						$auto_reply_header .= 'Return-Path: ' . $auto_reply_name . ' <' . $auto_reply_email . '>' . PHP_EOL;
-	
-						mail($sender_email, $auto_reply_subject, $auto_reply_message, $auto_reply_header);
-					}
-
 					$message_sent = TRUE;
 
 					$_POST = array();
@@ -1456,12 +1308,6 @@ function _MD_DDFM_gen_selrecip($item) {
 					$message_sent = FALSE;
 				}
 
-			} else {
-			
-				$o .= $sent_message;
-			
-			}
-	
 		}
 
 
@@ -1481,10 +1327,8 @@ function _MD_DDFM_gen_selrecip($item) {
 			$o .= _MD_DDFM_GDERROR;
 		}
 
-		if (trim($manual_form_code) == '') {	// ** Use normal form generation
-		
 			$o .= '<div class="ddfmwrap">';
-			$o .= '<form class="ddfm" method="post" action="' . $path_contact_page . '" enctype="multipart/form-data">' . "\n\n";
+			$o .= '<form class="ddfm" method="post" action="' . $script_path . '" enctype="multipart/form-data">' . "\n\n";
 	
 			// Loop through form items
 
@@ -1554,13 +1398,6 @@ function _MD_DDFM_gen_selrecip($item) {
 			$o .= '</form>';
 			$o .= '</div>' . "\n\n";
 
-		} else { 
-			// Use manual form code
-
-			$o .= $manual_form_code;
-
-		}
-
 		// Form generation complete
 
 	} // end of display form code
@@ -1574,20 +1411,8 @@ function _MD_DDFM_gen_selrecip($item) {
 /* Page Generation */
 
 
-if ($standalone) {
-// START OF PAGE HEADER 
-
-// END OF PAGE HEADER
-}
-
 // show script output
 $xoopsTpl->assign('o_o', $o); 
-
-if ($standalone) {
-// START OF PAGE FOOTER
-
-// END OF PAGE FOOTER
-}
 
 include $GLOBALS['xoops']->path('footer.php');
 ?>

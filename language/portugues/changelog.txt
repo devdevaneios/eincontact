@@ -1,3 +1,7 @@
+Proxima versao:
+=================================
+- removido o que so funcionava editando o index.php: resposta automatica, arquivo de dados, formulario manual, modelo de mensagem e modo avulso
+
 Versao 0.8.0 2027/01/01:
 =================================
 - rotulos viraram dicas: campo obrigatorio sem preencher fica vazio, e o texto digitado volta intacto depois de um erro
