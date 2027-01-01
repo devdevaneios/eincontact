@@ -34,6 +34,8 @@ define('_MD_DDFM_NOVERGEN', 'No verification code generated');
 
 define('_MD_DDFM_INVALIDVER', 'Invalid verification code');
 
+define('_MD_DDFM_BADTOKEN', 'This form has expired. Please send it again');
+
 define('_MD_DDFM_MISSINGFILE', 'Missing required file');
 
 define('_MD_DDFM_FILETOOBIG', 'File is too large:');

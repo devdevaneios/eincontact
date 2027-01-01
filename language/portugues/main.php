@@ -13,6 +13,7 @@ define('_MD_DDFM_NOMATCH', 'Tipo de arquivo n&atilde;o aceito para');
 define('_MD_DDFM_MISSINGVER', 'Digite o c&oacute;digo de verifica&ccedil;&atilde;o');
 define('_MD_DDFM_NOVERGEN', 'O c&oacute;digo de verifica&ccedil;&atilde;o n&atilde;o foi gerado');
 define('_MD_DDFM_INVALIDVER', 'C&oacute;digo de verifica&ccedil;&atilde;o inv&aacute;lido');
+define('_MD_DDFM_BADTOKEN', 'O formul&aacute;rio expirou. Envie de novo');
 define('_MD_DDFM_MISSINGFILE', '&Eacute; necess&aacute;rio insirir um arquivo');
 define('_MD_DDFM_FILETOOBIG', 'O arquivo &eacute; muito grande:');
 define('_MD_DDFM_ATTACHED', 'Arquivo Anexado');

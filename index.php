@@ -988,6 +988,10 @@ function _MD_DDFM_gen_selrecip($item) {
 		unset($errors);
 		$errors = array();
 
+		if (!$GLOBALS['xoopsSecurity']->check()) {
+			$errors[] = _MD_DDFM_BADTOKEN;
+		}
+
 
 		if ($verify_method == 'recaptcha') {
 			@include_once('recaptchalib.php');
@@ -1565,6 +1569,7 @@ function _MD_DDFM_gen_selrecip($item) {
 			}
 
 			$o .= '<p><input type="hidden" name="MAX_FILE_SIZE" value="' . $max_file_size . '" /></p>' . "\n";
+			$o .= $GLOBALS['xoopsSecurity']->getTokenHTML() . "\n";
 			$o .= '<input type="submit" class="btn_envia" name="form_submitted" value="' . _MD_DDFM_SUBMITBUTTON . '" />' . "\n\n";
 
 			$o .= '</form>';
