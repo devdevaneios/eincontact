@@ -703,7 +703,7 @@ function _MD_DDFM_gen_checkbox($item) {
 			$data[$i] . '" value="' . $data[$i + 1] . '"';
 
 		if ($form_submitted) {
-			if (trim($form_input[$data[$i]]) != '') {
+			if (trim($form_input[$data[$i]] ?? '') != '') {
 				$gen .= ' checked="checked"';
 			}
 		} else {
@@ -1170,7 +1170,7 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					for ($i = 0; $i < count($data); $i+=4) {
 
-						$t = _MD_DDFM_stripslashes(trim($form_input[$data[$i]]));
+						$t = _MD_DDFM_stripslashes(trim($form_input[$data[$i]] ?? ''));
 
 						if ((strtolower($data[$i+3]) == 'true') && ($t == "")) {
 							$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";

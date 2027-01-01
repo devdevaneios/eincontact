@@ -30,7 +30,7 @@ if (!defined('XOOPS_ROOT_PATH')) {
 $moduleDirName = basename( dirname( __FILE__ ) ) ;
 
 $modversion['name'] = _MI_EINCONTACT_NAME;
-$modversion['version'] = '0.7.0';
+$modversion['version'] = '0.8.0';
 $modversion['description'] = _MI_EINCONTACT_DESC;
 $modversion['credits'] = "Dagon Design";
 $modversion['author'] = 'Dagon Design, Einsoft';

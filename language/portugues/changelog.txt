@@ -1,8 +1,9 @@
-Proxima versao:
+Versao 0.8.0 2027/01/01:
 =================================
 - rotulos viraram dicas: campo obrigatorio sem preencher fica vazio, e o texto digitado volta intacto depois de um erro
 - campo select volta a funcionar: uma ou varias escolhas, conferidas no servidor
 - campo selrecip volta a funcionar: a mensagem vai so para o setor escolhido
+- caixas sem marcar nao geram mais avisos do PHP
 
 Versao 0.7.0 2027/01/01:
 =================================
