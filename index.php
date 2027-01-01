@@ -1,5 +1,8 @@
 <?php
+use XoopsModules\Eincontact\Fields;
+
 include_once dirname(dirname(dirname(__FILE__))) . DIRECTORY_SEPARATOR . 'mainfile.php';
+require_once __DIR__ . '/include/common.php';
 
 if (!is_object($GLOBALS['xoopsUser'])) {
 	redirect_header(XOOPS_URL, 3, _NOPERM);
@@ -50,7 +53,7 @@ $recipients = $xoopsModuleConfig['eincontact_email'];
 // This is used to generate the form. Each form element must be on its own line.
 // Detailed usage instructions can be found on the web page
 
-$form_struct = $xoopsModuleConfig['eincontact_form'];
+$form_struct = Fields::parse($xoopsModuleConfig['eincontact_form']);
 
 // WRAP MESSAGES
 // If enabled, this wraps messages to 70 chars per line (for RFC compliance)
@@ -589,26 +592,13 @@ function _MD_DDFM_gen_checkbox($item) {
 //	$gen .= '<p class="fieldwrap"><label>' . $item['label'] . '</label><div class="' . $item['class'] . '">' . "\n";
 	$gen .= '<p class="fieldwrap">';
 
-	$data = explode(",", trim($item['data']));
+	foreach ($item['boxes'] as $box) {
 
-	for ($i = 0; $i < sizeof($data); $i+=4) {
+		$req_text = ($show_required && $box['required']) ? ' <span class="required">' . _MD_DDFM_REQUIREDTAG . '</span>' : '';
+		$checked = $form_submitted ? trim($form_input[$box['name']] ?? '') != '' : $box['checked'];
 
-		$req_text = (($show_required) && ($data[$i+3] == 'true')) ? ' <span class="required">' . _MD_DDFM_REQUIREDTAG . '</span>' : '';
-
-		$gen .= '<p><input type="checkbox" name="' . 
-			$data[$i] . '" value="' . $data[$i + 1] . '"';
-
-		if ($form_submitted) {
-			if (trim($form_input[$data[$i]] ?? '') != '') {
-				$gen .= ' checked="checked"';
-			}
-		} else {
-			if ($data[$i + 2] == 'true') {
-				$gen .= ' checked="checked"';
-			}
-		}
-
-		$gen .= ' />' . $data[$i + 1] . $req_text . '</p>' . "\n";
+		$gen .= '<p><input type="checkbox" name="' . $box['name'] . '" value="' . $box['text'] . '"'
+			. ($checked ? ' checked="checked"' : '') . ' />' . $box['text'] . $req_text . '</p>' . "\n";
 	}
 
 	$gen .= '</div></p>' . "\n\n";
@@ -631,40 +621,17 @@ function _MD_DDFM_gen_radio($item) {
 //	$gen .= '<p class="fieldwrap"><label>' . $req_text . $item['label'] . '</label><div class="' . $item['class'] . '">' . "\n";
 	$gen .= '<p class="fieldwrap">';
 	
-	$c = 1;
+	foreach ($item['options'] as $i => $option) {
 
-	$data = explode(",", trim($item['data']));
-	
-	for ($i = 0; $i < sizeof($data); $i++) {
+		$checked = $form_submitted ? trim($form_input[$item['fieldname']]) === $option : $i + 1 == $item['default'];
 
-		$gen .= '<p><input type="radio" name="' . 
-			$item['fieldname'] . '" value="' . $data[$i] . '"';
-
-		if ($form_submitted) {
-			if (trim($form_input[$item['fieldname']]) == $data[$i]) {
-				$gen .= ' checked="checked"';
-			}
-		} else {
-			if ($c == $item['default']) {
-				$gen .= ' checked="checked"';
-			}
-		}
-
-		$gen .= ' />' . $data[$i] . '</p>' . "\n";
-
-		$c++;
+		$gen .= '<p><input type="radio" name="' . $item['fieldname'] . '" value="' . $option . '"'
+			. ($checked ? ' checked="checked"' : '') . ' />' . $option . '</p>' . "\n";
 	}
 
 	$gen .= '</div></p>' . "\n\n";
 
 	return $gen;
-}
-
-
-
-// Opções da lista, com os espaços do jeito que o navegador envia: aparados e sem repetição
-function _MD_DDFM_options($data) {
-	return array_map('trim', explode(',', preg_replace('/[ \t\r\n\f]+/', ' ', $data)));
 }
 
 
@@ -686,7 +653,7 @@ function _MD_DDFM_gen_select($item) {
 
 	$og = FALSE;
 
-	foreach (_MD_DDFM_options($item['data']) as $option) {
+	foreach ($item['options'] as $option) {
 
 		if (substr($option, 0, 1) == '#') {
 
@@ -731,40 +698,6 @@ function _MD_DDFM_gen_file($item) {
 }
 
 
-// Separa o aviso inicial dos setores: nome => e-mail
-// Item com @ é e-mail e nunca aparece na página, mesmo com a configuração errada
-function _MD_DDFM_sectors($data) {
-
-	$parts = _MD_DDFM_options($data);
-	$is_mail = fn($i) => strpos($parts[$i] ?? '', '@') !== FALSE;
-	$sectors = array();
-
-	for ($i = 1; $i < count($parts); $i++) {
-
-		$name = $parts[$i];
-
-		if ($name === '' || $is_mail($i)) {
-			continue;
-		}
-
-		$sectors[$name] = '';
-
-		// Sem @ no próximo item e com @ no seguinte: o próximo já é outro setor
-		if ($is_mail($i + 1) || !$is_mail($i + 2)) {
-			$sectors[$name] = $parts[++$i] ?? '';
-		}
-	}
-
-	// E-mail logo depois do aviso: ordem desconhecida, então tudo vai ao e-mail geral
-	if ($is_mail(1)) {
-		$sectors = array_fill_keys(array_keys($sectors), '');
-	}
-
-	return array($is_mail(0) ? '' : $parts[0], $sectors);
-}
-
-
-
 function _MD_DDFM_gen_selrecip($item) {
 
 	// type=selrecip|class=|label=|data=(hint),User1,user1@domain.com,User2 etc..
@@ -773,13 +706,12 @@ function _MD_DDFM_gen_selrecip($item) {
 
 	$req_text = ($show_required) ? '<span class="required">' . _MD_DDFM_REQUIREDTAG . '</span> ' : '';
 
-	list($hint, $sectors) = _MD_DDFM_sectors($item['data']);
 	$chosen = $form_submitted ? ($form_input['fm_selrecip'] ?? '') : '';
 
 	$gen = '<p class="fieldwrap"><label for="fm_selrecip">' . $req_text . $item['label'] . '</label>' . "\n";
 	$gen .= '<select class="' . $item['class'] . '" name="fm_selrecip" id="fm_selrecip">' . "\n";
 
-	foreach (array_merge(array($hint), array_keys($sectors)) as $name) {
+	foreach (array_merge(array($item['hint']), array_keys($item['sectors'])) as $name) {
 		$gen .= '<option' . ((string)$name === $chosen ? ' selected="selected"' : '') . '>' . htmlspecialchars($name) . '</option>' . "\n";
 	}
 
@@ -797,9 +729,6 @@ function _MD_DDFM_gen_selrecip($item) {
 /* Generate the script output */
 
 
-		// convert $form_struct into array of strings
-		$form_struct = (array)explode('<br />', nl2br(trim($form_struct)));
-
 		// Prepare globals
 		$form_submitted = FALSE;
 
@@ -810,41 +739,6 @@ function _MD_DDFM_gen_selrecip($item) {
 
 		$o = "\n\n\n" . '<!-- START of Dagon Design Formmailer output -->' . "\n\n";
 
-
-
-		// Convert form structure to multi-dimensional array
-
-		$fs_tmp1 = array();
-		$fs_tmp2 = array();
-		$fitem = 0;
-
-		foreach ($form_struct as $fs) {
-			if (trim($fs) != "") {
-				$fs_tmp1 = (array)explode("|", trim($fs));
-				foreach ($fs_tmp1 as $fs1) {
-					list($k, $v) = (array)explode("=", trim($fs1), 2);	
-
-					$fs_tmp2[$fitem][$k] = $v;
-				}			
-			}
-
-			$fitem++;
-		}
-		$form_struct = $fs_tmp2;
-
-
-
-		// Make sure form structure is not missing empty keys
-
-		$valid_keys = array('fieldname', 'type', 'req', 'label', 'max', 'ver', 'confirm', 'data', 'multi', 'allowed', 'default');
-
-		for ($i = 0; $i < count($form_struct); $i++) {
-			foreach ($valid_keys as $k) {
-				if (!isset($form_struct[$i][$k])) $form_struct[$i][$k] = '';
-			}
-		}
-	
-	
 
 
 	// Was form submitted?
@@ -1049,23 +943,19 @@ function _MD_DDFM_gen_selrecip($item) {
 					//	  (fieldname),(text),(CHECKED),(REQUIRED),
 					//	  (fieldname),(text),(CHECKED),(REQUIRED)
 
-					$data = explode(",", trim($fs['data']));
-
 					$tmp_msg = array();
 
-					for ($i = 0; $i < count($data); $i+=4) {
+					foreach ($fs['boxes'] as $box) {
 
-						$t = _MD_DDFM_stripslashes(trim($form_input[$data[$i]] ?? ''));
+						$t = _MD_DDFM_stripslashes(trim($form_input[$box['name']] ?? ''));
 
-						if ((strtolower($data[$i+3]) == 'true') && ($t == "")) {
+						if ($box['required'] && ($t == "")) {
 							$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
 						}
 
 						if ($t != "") $tmp_msg[] = $t;
 
-						$sent_message = _MD_DDFM_str_replace($data[$i], _MD_DDFM_bsafe($t), $sent_message);
-
-
+						$sent_message = _MD_DDFM_str_replace($box['name'], _MD_DDFM_bsafe($t), $sent_message);
 					}
 
 					$mail_message .= $fs['label'] . $msg_field_sep . implode(', ', $tmp_msg) . $msg_field_line_end;
@@ -1098,7 +988,7 @@ function _MD_DDFM_gen_selrecip($item) {
 					// Com uma escolha só, a primeira opção é o aviso ("Escolha") e não vale como resposta
 
 					$multi = strtolower($fs['multi']) == 'true';
-					$options = array_values(array_filter(_MD_DDFM_options($fs['data']), fn($o) => substr($o, 0, 1) != '#'));
+					$options = array_values(array_filter($fs['options'], fn($o) => substr($o, 0, 1) != '#'));
 
 					$t = $form_input[$fs['fieldname']];
 					$chosen = array_filter((array)$t, fn($v) => $v !== '' && ($multi || $v !== ($options[0] ?? '')));
@@ -1198,11 +1088,11 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					// O destino sai sempre da configuração, nunca do que o visitante enviou
 
-					list($hint, $sectors) = _MD_DDFM_sectors($fs['data']);
+					$sectors = $fs['sectors'];
 
 					$t = $form_input['fm_selrecip'] ?? '';
 
-					if (($t === '') || ($t === $hint)) {
+					if (($t === '') || ($t === $fs['hint'])) {
 
 						$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
 						$t = '';
