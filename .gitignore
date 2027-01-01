@@ -1,17 +1,39 @@
+# Mensagens de visitantes, quando a gravação em arquivo está ligada no index.php
+/data.txt
+
+# Chaves, senhas e cópias do banco (sql/mysql.sql continua versionado)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sql.gz
+
+# Dependências e pacotes gerados
+/vendor/
+/node_modules/
+/build/
+/dist/
+*.zip
+
+# Testes e análise
+/coverage/
+.phpunit.result.cache
+.phpunit.cache/
+.php-cs-fixer.cache
+
+# Registros e temporários
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+*.swp
+*~
+
+# Sistema e editores
 .DS_Store
 Thumbs.db
-npm-debug.log
-/bower_components
-/node_modules
-/vendor
-/_res
-/__res
-/_docs
-/webgerente_lib/vendor
-/webgerente_data/data/seguro.php
-/_tp_lib/vendor
-/_tp_data/data/seguro.php
-/_tp_data/data/secure.php
-/_tp_data/data/caches
-/_tp_data/data/caches/*
-/_tp_data/caches/
+desktop.ini
+.idea/
+.vscode/
