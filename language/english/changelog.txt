@@ -1,3 +1,13 @@
+Version 0.7.0 2027/01/01:
+=================================
+- module renamed from contato to eincontact: install it as a new module
+- CSRF protection in the form
+
+Version 0.6.0 2027/01/01:
+=================================
+- runs on XOOPS 2.7 and PHP 8.2+
+- reCAPTCHA v2; the image code is kept on the server
+
 Version 2.49 2011/04/12:
 =================================
 - added new Admin Menu Class 

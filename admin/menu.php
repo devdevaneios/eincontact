@@ -26,7 +26,7 @@
 //  ------------------------------------------------------------------------ //
 
 $module_handler = xoops_gethandler('module');
-$xoopsModule = XoopsModule::getByDirname('contato');
+$xoopsModule = XoopsModule::getByDirname('eincontact');
 $moduleInfo = $module_handler->get($xoopsModule->getVar('mid'));
 $pathImageAdmin = $moduleInfo->getInfo('icons32');
 

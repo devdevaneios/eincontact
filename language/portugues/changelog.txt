@@ -1,3 +1,13 @@
+Versao 0.7.0 2027/01/01:
+=================================
+- modulo renomeado de contato para eincontact: instale como modulo novo
+- protecao contra envio forjado (CSRF)
+
+Versao 0.6.0 2027/01/01:
+=================================
+- funciona no XOOPS 2.7 e no PHP 8.2 ou maior
+- reCAPTCHA v2; o codigo da imagem fica no servidor
+
 Version 0.05 2011/10/21:
 =================================
 - Ported the script from here: http://www.dagondesign.com/articles/secure-php-form-mailer-script/

@@ -6,7 +6,7 @@ if (!is_object($GLOBALS['xoopsUser'])) {
 	exit();
 }
 
-$xoopsOption['template_main'] = "contato_formulario.html";
+$xoopsOption['template_main'] = "eincontact_formulario.html";
 
 include $GLOBALS['xoops']->path('header.php');
 // Add Stylesheet
@@ -66,13 +66,13 @@ $path_contact_page = '';
 // If you are just sending email to a single address, enter it here. For more advanced
 // usage such as multiple recipients, CC, BCC, etc.. please see the web page for instructions
 
-$recipients = $xoopsModuleConfig['contato_email'];
+$recipients = $xoopsModuleConfig['eincontact_email'];
 
 // FORM STRUCTURE
 // This is used to generate the form. Each form element must be on its own line.
 // Detailed usage instructions can be found on the web page
 
-$form_struct = $xoopsModuleConfig['contato_form'];
+$form_struct = $xoopsModuleConfig['eincontact_form'];
 
 // MANUAL FORM CODE
 // Advanced users only! please read documentation first
@@ -122,7 +122,7 @@ $message_structure = '';
 // This is the text shown after the visitor has successfully submitted the form.
 // You use field names in this - they will be replaced with the user input from those fields.
 
-$sent_message = $xoopsModuleConfig['contato_formmessage'];
+$sent_message = $xoopsModuleConfig['eincontact_formmessage'];
 
 // AUTO REPLY OPTION
 // This optional feature allows you to automatically send a pre-defined auto reply email.
@@ -140,11 +140,11 @@ $auto_reply_message = '';
 // You can disable image verification, use the simple built-in method, or use ReCaptcha
 // If you use ReCaptcha, sign up for a free account at http://recaptcha.net and enter the codes below
 
-if ((int)$xoopsModuleConfig['contato_anti_spam']==0) {
+if ((int)$xoopsModuleConfig['eincontact_anti_spam']==0) {
 	$antispam =  'off';
 	} 
 elseif
-($xoopsModuleConfig['contato_anti_spam']==1) {
+($xoopsModuleConfig['eincontact_anti_spam']==1) {
 	$antispam =  'basic';
 	}
 else {
@@ -162,8 +162,8 @@ $force_type = '';				// problems showing the code? try forcing to 'gif', 'jpeg' 
 // RECAPTCHA IMAGE VERIFICATION OPTIONS
 // Public and private keys - you get these when you sign up an account at http://recaptcha.net
 
-$re_public_key = $xoopsModuleConfig['contato_re_public'];
-$re_private_key = $xoopsModuleConfig['contato_re_private'];
+$re_public_key = $xoopsModuleConfig['eincontact_re_public'];
+$re_private_key = $xoopsModuleConfig['eincontact_re_private'];
 
 
 
@@ -252,7 +252,7 @@ if (isset($_GET['v'])) {
 		$ddfmcode = substr(strtoupper(md5(rand(0, 999999999))), 2, 5); 
 		$ddfmcode = str_replace("O", "A", $ddfmcode); // for clarity
 		$ddfmcode = str_replace("0", "B", $ddfmcode);
-		$_SESSION['contato_ddfmcode'] = $ddfmcode; // no servidor: o visitante não consegue forjar
+		$_SESSION['eincontact_ddfmcode'] = $ddfmcode; // no servidor: o visitante não consegue forjar
 
 		// Generate image
 		header("Content-type: image/" . $type);
@@ -1155,17 +1155,17 @@ function _MD_DDFM_gen_selrecip($item) {
 
 							$errors[] = _MD_DDFM_MISSINGVER;
 
-						} else if (empty($_SESSION['contato_ddfmcode'])) {
+						} else if (empty($_SESSION['eincontact_ddfmcode'])) {
 
 							$errors[] = _MD_DDFM_NOVERGEN;
 
-						} else if ($_SESSION['contato_ddfmcode'] !== strtoupper($t)) { 
+						} else if ($_SESSION['eincontact_ddfmcode'] !== strtoupper($t)) { 
 
 							$errors[] = _MD_DDFM_INVALIDVER;
 
 						} 
 
-						unset($_SESSION['contato_ddfmcode']); // cada código vale uma tentativa
+						unset($_SESSION['eincontact_ddfmcode']); // cada código vale uma tentativa
 
 					}
 

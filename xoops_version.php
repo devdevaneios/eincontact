@@ -29,28 +29,28 @@ if (!defined('XOOPS_ROOT_PATH')) {
 	}
 $moduleDirName = basename( dirname( __FILE__ ) ) ;
 
-$modversion['name'] = "Contato";
-$modversion['version'] = '0.6.0';
-$modversion['description'] = "Módulo de contato";
+$modversion['name'] = _MI_EINCONTACT_NAME;
+$modversion['version'] = '0.7.0';
+$modversion['description'] = _MI_EINCONTACT_DESC;
 $modversion['credits'] = "Dagon Design";
-$modversion['author'] = 'http://www.dagondesign.com/articles/secure-php-form-mailer-script/';
+$modversion['author'] = 'Dagon Design, Einsoft';
 $modversion['nickname'] = 'Dagon Design';
 $modversion['help'] = 'page=help';
 $modversion['license'] = 'GNU GPL 2.0';
 $modversion['license_url'] = "www.gnu.org/licenses/gpl-2.0.html/";
 $modversion['official'] = 0;
-$modversion['image'] = "images/contato_logo.png";
-$modversion['dirname'] = "contato";
+$modversion['image'] = "images/eincontact_logo.png";
+$modversion['dirname'] = "eincontact";
 $modversion['dirmoduleadmin'] = 'Frameworks/moduleclasses';
 $modversion['icons16'] = 'Frameworks/moduleclasses/icons/16';
 $modversion['icons32'] = 'Frameworks/moduleclasses/icons/32';
 
 //about
-$modversion["module_website_url"] = "http://www.sf.net/einsoft";
-$modversion["module_website_name"] = "Einsoft at sf.net";
+$modversion["module_website_url"] = "https://github.com/devdevaneios/eincontact";
+$modversion["module_website_name"] = "EinContact";
 $modversion["release_date"] = "2027/01/01";
 $modversion["module_status"] = "Beta";
-$modversion["author_website_url"] = "http://www.dagondesign.com/";
+$modversion["author_website_url"] = "https://web.archive.org/web/20210507030941/http://www.dagondesign.com/articles/secure-php-form-mailer-script/";
 $modversion["author_website_name"] = "Dagon Design";
 $modversion['min_php']='8.2.0';
 $modversion['min_xoops']="2.7.0";
@@ -67,7 +67,7 @@ $modversion['system_menu'] = 1;
 
 // Templates
 $i = 1;
-$modversion['templates'][$i]['file'] = 'contato_formulario.html';
+$modversion['templates'][$i]['file'] = 'eincontact_formulario.html';
 $modversion['templates'][$i]['description'] = '_MI_CONTACT_TEMPLATES';
 
 
@@ -83,42 +83,42 @@ $modversion['configcat'][$i]['description'] = '_MI_CONTACT_GEN_DSC';
 unset($i);
 // CONFIG stuff
 $i = 1;
-$modversion['config'][$i]['name']        	= 'contato_email';
-$modversion['config'][$i]['title']       	= '_MI_CONTATO_EMAIL';
-$modversion['config'][$i]['description']	= '_MI_CONTATO_EMAIL_DESC';
+$modversion['config'][$i]['name']        	= 'eincontact_email';
+$modversion['config'][$i]['title']       	= '_MI_EINCONTACT_EMAIL';
+$modversion['config'][$i]['description']	= '_MI_EINCONTACT_EMAIL_DESC';
 $modversion['config'][$i]['formtype']		= 'textbox';
 $modversion['config'][$i]['valuetype']		= 'text';
 $modversion['config'][$i]['default']		= 'yourname@yourdomain.net';
 $modversion['config'][$i]['category']		= 'general';
 $i++;
-$modversion["config"][$i]["name"]        	= "contato_anti_spam"; 
-$modversion["config"][$i]["title"]       	= "_MI_CONTATO_IMAGEVERIFICATION"; 
-$modversion["config"][$i]["description"] 	= "_MI_CONTATO_IMAGEVERIFICATIONDESC"; 
+$modversion["config"][$i]["name"]        	= "eincontact_anti_spam"; 
+$modversion["config"][$i]["title"]       	= "_MI_EINCONTACT_IMAGEVERIFICATION"; 
+$modversion["config"][$i]["description"] 	= "_MI_EINCONTACT_IMAGEVERIFICATIONDESC"; 
 $modversion["config"][$i]["formtype"]    	= "select"; 
 $modversion["config"][$i]["valuetype"]   	= "text";
 $modversion["config"][$i]["default"]     	= "0"; 
-$modversion['config'][$i]['options'] 		= array('_MI_CONTATO_OFF' => 0, '_MI_CONTATO_BASIC' => 1, '_MI_CONTATO_RECAPTCHA' => 2);
+$modversion['config'][$i]['options'] 		= array('_MI_EINCONTACT_OFF' => 0, '_MI_EINCONTACT_BASIC' => 1, '_MI_EINCONTACT_RECAPTCHA' => 2);
 $modversion["config"][$i]["category"]    	= "settings";
 $i++;
-$modversion['config'][$i]['name']        	= 'contato_re_public';
-$modversion['config'][$i]['title']       	= '_MI_CONTATO_RE_PUBLIC_KEY';
-$modversion['config'][$i]['description']	= '_MI_CONTATO_RE_PUBLIC_KEYDESC';
+$modversion['config'][$i]['name']        	= 'eincontact_re_public';
+$modversion['config'][$i]['title']       	= '_MI_EINCONTACT_RE_PUBLIC_KEY';
+$modversion['config'][$i]['description']	= '_MI_EINCONTACT_RE_PUBLIC_KEYDESC';
 $modversion['config'][$i]['formtype']		= 'textbox';
 $modversion['config'][$i]['valuetype']		= 'text';
 $modversion['config'][$i]['default']		= '';
 $modversion['config'][$i]['category']		= 'general';
 $i++;
-$modversion['config'][$i]['name']        	= 'contato_re_private';
-$modversion['config'][$i]['title']       	= '_MI_CONTATO_RE_PRIVATE_KEY';
-$modversion['config'][$i]['description']	= '_MI_CONTATO_RE_PRIVATE_KEYDESC';
+$modversion['config'][$i]['name']        	= 'eincontact_re_private';
+$modversion['config'][$i]['title']       	= '_MI_EINCONTACT_RE_PRIVATE_KEY';
+$modversion['config'][$i]['description']	= '_MI_EINCONTACT_RE_PRIVATE_KEYDESC';
 $modversion['config'][$i]['formtype']		= 'textbox';
 $modversion['config'][$i]['valuetype']		= 'text';
 $modversion['config'][$i]['default']			= '';
 $modversion['config'][$i]['category']		= 'general';
 $i++;
-$modversion['config'][$i]['name']        	= 'contato_form';
-$modversion['config'][$i]['title']       	= '_MI_CONTATO_FORM';
-$modversion['config'][$i]['description']	= '_MI_CONTATO_FORMDESC';
+$modversion['config'][$i]['name']        	= 'eincontact_form';
+$modversion['config'][$i]['title']       	= '_MI_EINCONTACT_FORM';
+$modversion['config'][$i]['description']	= '_MI_EINCONTACT_FORMDESC';
 $modversion['config'][$i]['formtype']		= 'textarea';
 $modversion['config'][$i]['valuetype']		= 'text';
 $modversion['config'][$i]['default']			= '
@@ -129,9 +129,9 @@ type=verify|class=fmverify|label=Verificação
 ';
 $modversion['config'][$i]['category']		= 'general';
 $i++;
-$modversion['config'][$i]['name']        	= 'contato_formmessage';
-$modversion['config'][$i]['title']       	= '_MI_CONTATO_FORMMESSAGE';
-$modversion['config'][$i]['description']	= '_MI_CONTATO_FORMMESSAGEDESC';
+$modversion['config'][$i]['name']        	= 'eincontact_formmessage';
+$modversion['config'][$i]['title']       	= '_MI_EINCONTACT_FORMMESSAGE';
+$modversion['config'][$i]['description']	= '_MI_EINCONTACT_FORMMESSAGEDESC';
 $modversion['config'][$i]['formtype']		= 'textarea';
 $modversion['config'][$i]['valuetype']		= 'text';
 $modversion['config'][$i]['default']			= '<p>Obrigado, sua mensagem foi enviada! As mensagens são checadas todos os dias úteis de 08:00 as 18:00 horas.</p>';
