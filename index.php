@@ -1,6 +1,6 @@
 <?php
 use XoopsModules\Eincontact\Fields;
-use XoopsModules\Eincontact\Upload;
+use XoopsModules\Eincontact\Validator;
 
 include_once dirname(dirname(dirname(__FILE__))) . DIRECTORY_SEPARATOR . 'mainfile.php';
 require_once __DIR__ . '/include/common.php';
@@ -71,14 +71,6 @@ $show_required = TRUE;
 
 $show_ip_hostname = TRUE;
 
-// SPECIAL FIELDS
-// These options help generate the email headers. Simply enter a field name,
-// and the user input from that field will be used. You can also combine fields. 
-// For example, if you have a fm_firstname and fm_lastname field, you could 
-// set $sender_name to 'fm_lastname, fm_firstname'
-
-$sender_name = 'fm_name';
-$sender_email = 'fm_email';
 $email_subject = 'Contato pelo site '.XOOPS_URL;
 
 // MAX UPLOAD SIZE
@@ -220,39 +212,6 @@ function _MD_DDFM_check_gd_support() {
 	}
 }
 
-/* Safe str_replace */
-function _MD_DDFM_str_replace($search, $replace, $subject) {
-	if (isset($search)) {
-		return str_replace($search, $replace, $subject);
-	} else {
-		return $subject;
-	}
-}
-
-// Endereço de site: confere só o formato. O servidor nunca acessa o que o visitante digitou
-function _MD_DDFM_is_valid_url($link) {
-	if (!preg_match('/^[a-z][a-z0-9+.-]*:(?!\d)/i', $link)) {
-		$link = 'http://' . $link; // sem esquema: example.com ou example.com:8080
-	}
-	return preg_match('/^https?:/i', $link)
-		&& filter_var($link, FILTER_VALIDATE_URL)
-		&& str_contains((string)parse_url($link, PHP_URL_HOST), '.');
-}
-
-
-/* Check for valid email address */
-function dd_is_valid_email($email) {
-    return filter_var($email, FILTER_VALIDATE_EMAIL) 
-        && preg_match('/@.+\./', $email);
-} 
-
-
-/* Check for injection characters */
-function _MD_DDFM_injection_chars($s) {
-	return preg_match('/\r|\n|%0a|%0d/i', $s) === 1;
-}
-
-
 // Texto do visitante ou rótulo dentro do HTML; entidade que já veio pronta fica como está
 function _MD_DDFM_escape($text, $quotes = ENT_NOQUOTES) {
 	return htmlspecialchars($text, $quotes | ENT_SUBSTITUTE, _CHARSET, false);
@@ -265,11 +224,6 @@ function _MD_DDFM_bsafe($input) {
 }
 
 
-
-
-function _MD_DDFM_stripslashes($s) {
-	return $s;
-}
 
 
 function _MD_DDFM_injection_test($str) { 
@@ -758,14 +712,6 @@ function _MD_DDFM_gen_selrecip($item) {
 
 		$mail_message = "";
 
-		$attached_files = array();
-
-		$sel_recip = NULL;
-
-
-
-
-		unset($errors);
 		$errors = array();
 
 		if (!$GLOBALS['xoopsSecurity']->check()) {
@@ -786,312 +732,33 @@ function _MD_DDFM_gen_selrecip($item) {
 
 
 
-		// Get form input and put in array
+		// Código da imagem: só quando o formulário tem o campo "verify"
+		$verify_errors = array();
+		if ($verify_method == 'basic' && in_array('verify', array_column($form_struct, 'type'))) {
+			$t = $_POST['fm_verify'] ?? '';
+			$t = is_string($t) ? strtoupper(trim($t)) : '';
+			$code = $_SESSION['eincontact_ddfmcode'] ?? '';
+			unset($_SESSION['eincontact_ddfmcode']); // cada código vale uma tentativa
 
-		foreach ($_POST as $key => $i) {
-
-			if ($key != "form_submitted") {
-				if (!is_array($i)) {
-					$form_input[strtolower($key)] = trim($i);
-				} else {
-					$form_input[strtolower($key)] = $i;
-				}
+			if ($t === '') {
+				$verify_errors[] = _MD_DDFM_MISSINGVER;
+			} else if ($t !== $code) {
+				$verify_errors[] = $code ? _MD_DDFM_INVALIDVER : _MD_DDFM_NOVERGEN;
 			}
-
 		}
 
-		
-		$msg_field_sep = ': ';
-		$msg_field_line_end = "\n\n";
-
-
-		$fsindex = -1;
-
-		// Validate input
-		foreach ($form_struct as $fs) {
-		
-			if (!isset($form_input[$fs['fieldname']])) {
-				$form_input[$fs['fieldname']] = '';
-			}
-
-			$fsindex++;
-
-			// check for fields used in vars
-			if (is_string($form_input[$fs['fieldname']])) { // lista de várias escolhas chega como array
-				$sender_name = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_stripslashes($form_input[$fs['fieldname']]), $sender_name);
-				$sender_email = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_stripslashes($form_input[$fs['fieldname']]), $sender_email);
-				$email_subject = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_stripslashes($form_input[$fs['fieldname']]), $email_subject);
-			}
-
-			switch ($fs['type']) {
-
-				case 'text':
-
-					// type=text|class=|label=|fieldname=|max=|req=(TRUEFALSE)|[ver=]|[default=]
-
-					$t = _MD_DDFM_stripslashes($form_input[$fs['fieldname']]);
-
-					if ((strtolower($fs['req']) == 'true') && ($t == "")) { 
-
-						$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
-
-					} else if (strlen($t) > (int)$fs['max']) {
-
-						$errors[] = $fs['max'] . ' ' . _MD_DDFM_MAXCHARLIMIT . " '" . $fs['label'] . "'";
-
-					} else if (_MD_DDFM_injection_chars($t)) {
-
-						$errors[] = _MD_DDFM_INVALIDINPUT . " '" . $fs['label'] . "'";
-
-					} else	if ((strtolower($fs['ver']) == 'email') && ((strtolower($fs['req']) == "true") || ($t != ""))) {
-
-						if (!dd_is_valid_email($t)) $errors[] = _MD_DDFM_INVALIDEMAIL . " '" . $fs['label'] . "'";
-
-					} else if ((strtolower($fs['ver']) == 'url') && ((strtolower($fs['req']) == "true") || ($t != ""))) {
-
-						if (!_MD_DDFM_is_valid_url($t)) $errors[] = _MD_DDFM_INVALIDURL . " '" . $fs['label'] . "'";
-
-					} 
-
-					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
-
-
-					break;
-
-				case 'password':
-
-					// type=password|class=|label=|fieldname=|max=|req=(TRUEFALSE)|confirm=(TRUEFALSE)
-
-					$t = _MD_DDFM_stripslashes($form_input[$fs['fieldname']]);
-
-					if ((strtolower($fs['req']) == 'true') && ($t == "")) {
-
-						$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
-		
-					} else if (strlen($t) > (int)$fs['max']) {
-
-						$errors[] = $fs['max'] . ' ' . _MD_DDFM_MAXCHARLIMIT . " '" . $fs['label'] . "'";
-
-					} else if (_MD_DDFM_injection_chars($t)) {
-
-						$errors[] = _MD_DDFM_INVALIDINPUT . " '" . $fs['label'] . "'";
-
-					} else if (strtolower($fs['confirm']) == 'true') {
-
-						$tc = _MD_DDFM_stripslashes($form_input[$fs['fieldname']  . 'c']);
-			
-						if ($t != $tc) $errors[] = _MD_DDFM_NOMATCH . " '" . $fs['label'] . "'";
-
-					}
-
-					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
-
-
-					break;
-
-				case 'textarea':
-				case 'widetextarea':
-			
-					// type=textarea|class=|label=|fieldname=|max=|rows=|req=(TRUEFALSE)|[default=]
-
-					$t = _MD_DDFM_stripslashes($form_input[$fs['fieldname']]);
-
-					if ((strtolower($fs['req']) == 'true') && ($t == "")) {
-
-						$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
-
-					} else if (strlen($t) > (int)$fs['max']) {
-			
-						$errors[] = $fs['max'] . ' ' . _MD_DDFM_MAXCHARLIMIT . " '" . $fs['label'] . "'";
-
-					}
-
-					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
-
-
-					break;				
-
-				case 'verify':
-
-					// type=verify|class=|label=
-
-					if ($verify_method == 'basic') {
-
-						$t = _MD_DDFM_stripslashes($form_input['fm_verify']);
-
-						if ($t == "") {
-
-							$errors[] = _MD_DDFM_MISSINGVER;
-
-						} else if (empty($_SESSION['eincontact_ddfmcode'])) {
-
-							$errors[] = _MD_DDFM_NOVERGEN;
-
-						} else if ($_SESSION['eincontact_ddfmcode'] !== strtoupper($t)) { 
-
-							$errors[] = _MD_DDFM_INVALIDVER;
-
-						} 
-
-						unset($_SESSION['eincontact_ddfmcode']); // cada código vale uma tentativa
-
-					}
-
-					break;
-
-				case 'checkbox':
-
-					//  type=checkbox|class=|label=|data=
-					//	  (fieldname),(text),(CHECKED),(REQUIRED),
-					//	  (fieldname),(text),(CHECKED),(REQUIRED),
-					//	  (fieldname),(text),(CHECKED),(REQUIRED)
-
-					$tmp_msg = array();
-
-					foreach ($fs['boxes'] as $box) {
-
-						$t = _MD_DDFM_stripslashes(trim($form_input[$box['name']] ?? ''));
-
-						if ($box['required'] && ($t == "")) {
-							$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
-						}
-
-						if ($t != "") $tmp_msg[] = $t;
-
-						$sent_message = _MD_DDFM_str_replace($box['name'], _MD_DDFM_bsafe($t), $sent_message);
-					}
-
-					$mail_message .= $fs['label'] . $msg_field_sep . implode(', ', $tmp_msg) . $msg_field_line_end;
-
-					break;
-				
-				case 'radio':
-
-					//  type=radio|class=|label=|fieldname=|req=|[default=]|data=
-					//	  (text),(text),(text),(text)
-
-					$t = _MD_DDFM_stripslashes(trim($form_input[$fs['fieldname']]));
-
-					if ((strtolower($fs['req']) == 'true') && ($t == "")) {
-
-						$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
-
-					}
-
-					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
-
-					break;
-
-				case 'select':
-
-					//  type=select|class=|label=|fieldname=|multi=(TRUEFALSE)|data=
-					//    (#group),(text),(text),(#group),(text),(text)
-
-					// Com uma escolha só, a primeira opção é o aviso ("Escolha") e não vale como resposta
-
-					$multi = strtolower($fs['multi']) == 'true';
-					$options = array_values(array_filter($fs['options'], fn($o) => substr($o, 0, 1) != '#'));
-
-					$t = $form_input[$fs['fieldname']];
-					$chosen = array_filter((array)$t, fn($v) => $v !== '' && ($multi || $v !== ($options[0] ?? '')));
-					$unknown = array_filter($chosen, fn($v) => !in_array($v, $options, true));
-
-					if ($unknown || (!$multi && is_array($t))) {
-
-						$errors[] = _MD_DDFM_INVALIDINPUT . " '" . $fs['label'] . "'";
-						$chosen = array();
-
-					} else if ((strtolower($fs['req']) == 'true') && !$chosen) {
-
-						$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
-
-					}
-
-					$t = implode(', ', array_unique($chosen));
-
-					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_bsafe($t), $sent_message);
-
-					break;
-
-				case 'file':
-
-					// type=file|class=|label=|fieldname=|[req=]|[allowed=1,2,3]
-
-					$file = $_FILES[$fs['fieldname']] ?? array();
-					$error = Upload::error($fs, $file, $max_file_size);
-					$t = '';
-
-					if ($error != '') {
-						$errors[] = $error;
-					} else if (($file['name'] ?? '') != '') {
-						$t = $file['name'];
-						$attached_files[] = array('file' => $t, 'tmpfile' => $file['tmp_name']);
-						$mail_message .= _MD_DDFM_ATTACHED . $msg_field_sep . $t . $msg_field_line_end;
-					}
-
-					$sent_message = _MD_DDFM_str_replace($fs['fieldname'], _MD_DDFM_escape($t, ENT_QUOTES), $sent_message);
-
-					break;
-
-
-				case 'selrecip':
-
-					//  type=selrecip|class=|label=|data=(select),User1,user1@domain.com,User2 etc..
-
-					// O destino sai sempre da configuração, nunca do que o visitante enviou
-
-					$sectors = $fs['sectors'];
-
-					$t = $form_input['fm_selrecip'] ?? '';
-
-					if (($t === '') || ($t === $fs['hint'])) {
-
-						$errors[] = _MD_DDFM_MISSINGFIELD . " '" . $fs['label'] . "'";
-						$t = '';
-
-					} else if (!is_string($t) || !isset($sectors[$t])) {
-
-						$errors[] = _MD_DDFM_INVALIDINPUT . " '" . $fs['label'] . "'";
-						$t = '';
-
-					} else if (dd_is_valid_email($sectors[$t])) {
-
-						$sel_recip = $sectors[$t];
-
-					}
-
-					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
-					$sent_message = _MD_DDFM_str_replace('fm_selrecip', _MD_DDFM_bsafe($t), $sent_message);
-
-					break;
-
-			}
-
-
+		$sent = new Validator($form_struct, $_POST, $_FILES, $max_file_size, $verify_errors);
+		$errors = array_merge($errors, $sent->errors);
+		$form_input = $sent->values;
+		foreach ($sent->lines as list($label, $text)) {
+			$mail_message .= $label . ': ' . $text . "\n\n";
 		}
 
+		// A mensagem de sucesso troca o nome de cada campo pelo que o visitante enviou
+		$texts = array_map(fn($v) => implode(', ', (array)$v), $sent->values);
+		unset($texts['']); // campo sem fieldname
+		$sent_message = strtr($sent_message, array_map(fn($t) => _MD_DDFM_escape($t, ENT_QUOTES), $texts));
 
-
-		// make sure no un-used fieldnames are left in template
-		foreach ($form_struct as $fs) {
-			$sent_message = _MD_DDFM_str_replace($fs['fieldname'], '', $sent_message);
-		}
-
-
-
-		if (_MD_DDFM_injection_chars($sender_name)) $errors[] = _MD_DDFM_INVALIDINPUT;
-		if (_MD_DDFM_injection_chars($sender_email)) $errors[] = _MD_DDFM_INVALIDINPUT;
-		if (_MD_DDFM_injection_chars($email_subject)) $errors[] = _MD_DDFM_INVALIDINPUT;
-
-
-
-
-		
 		if ($errors) {
 
 			$o .= '<div class="ddfmwrap"><div class="ddfmerrors">' . _MD_DDFM_ERRORMSG . '</div>';
@@ -1108,8 +775,8 @@ function _MD_DDFM_gen_selrecip($item) {
 			}
 
 			// Setor sem e-mail válido: a mensagem vai para o e-mail geral
-			if ($sel_recip) {
-				$recipients = $sel_recip;
+			if ($sent->sector) {
+				$recipients = $sent->sector;
 			}
 
 			if ($show_ip_hostname) {
@@ -1117,7 +784,7 @@ function _MD_DDFM_gen_selrecip($item) {
 			}
 
 
-				if (_MD_DDFM_send_mail($recipients, $sender_name, $sender_email, $email_subject, $mail_message, $attached_files)) {
+				if (_MD_DDFM_send_mail($recipients, $texts['fm_name'] ?? '', $texts['fm_email'] ?? '', $email_subject, $mail_message, $sent->files)) {
 		
 					$o .= $sent_message;
 	
