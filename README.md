@@ -65,7 +65,6 @@ Keep `fm_name` and `fm_email`: they identify the sender.
 - Each message includes the sender's IP address and host name.
 - The `select` and `selrecip` field types do not work yet.
 - The first labels and the success message are in Portuguese. Change them in the preferences.
-- After an error, the label may be added to what the user typed.
 
 Found something else? [Open an issue](https://github.com/devdevaneios/eincontact/issues).
 
@@ -95,7 +94,6 @@ Um campo por linha na preferência **Campos do formulário**, com as opções se
 - Só usuários logados abrem o formulário.
 - Cada mensagem leva o endereço IP e o nome da máquina de quem enviou.
 - Os campos `select` e `selrecip` ainda não funcionam.
-- Depois de um erro, o rótulo pode ser somado ao texto digitado.
 
 ---
 

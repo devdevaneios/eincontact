@@ -490,6 +490,14 @@ $form_input = array();
 
 // START of functions to show form output
 
+// Dica dentro do campo vazio; o aria-label dá o nome do campo ao leitor de tela
+function _MD_DDFM_hint($label) {
+	$label = htmlspecialchars($label, ENT_QUOTES, _CHARSET, false);
+	return ' placeholder="' . $label . '" aria-label="' . $label . '"';
+}
+
+
+
 function _MD_DDFM_gen_text($item) {
 
 	// type=text|class=|label=|fieldname=|max=|req=(TRUEFALSE)|[ver=]|[default=]
@@ -509,8 +517,7 @@ function _MD_DDFM_gen_text($item) {
 		$gen .= _MD_DDFM_bsafe($item['default']);
 	}
 
-	$gen .= ''. $item['label'] .'" onfocus=\'if(this.value=="'. $item['label'] .'"){this.value="";}\' onblur=\'if(this.value==""){this.value="'. $item['label'] .'";}\' /></p>' . "\n\n";
-	//
+	$gen .= '"' . _MD_DDFM_hint($item['label']) . ' /></p>' . "\n\n";
 	return $gen;
 }
 
@@ -528,7 +535,7 @@ function _MD_DDFM_gen_password($item) {
 //	$gen .= '<p class="fieldwrap"><label for="' . $item['fieldname'] . '">' . $req_text . $item['label'] . '</label>' . "\n";
 	$gen .= '<p class="fieldwrap">';
 	$gen .= '<input class="' . $item['class'] . '" type="password" name="' . $item['fieldname'] . '" id="' . $item['fieldname'] . '" value="';
-	$gen .= '" /></p>' . "\n\n";
+	$gen .= '"' . _MD_DDFM_hint($item['label']) . ' /></p>' . "\n\n";
 
 	if ($item['confirm'] == 'true') {
 
@@ -536,7 +543,7 @@ function _MD_DDFM_gen_password($item) {
 //		$gen .= '<p class="fieldwrap"><label for="' . $item['fieldname'] . 'c">' . $req_text . _MD_DDFM_CONFIRMPASS . ' ' . $item['label'] . '</label>' . "\n";
 	$gen .= '<p class="fieldwrap">';
 		$gen .= '<input class="' . $item['class'] . '" type="password" name="' . $item['fieldname'] . 'c" id="' . $item['fieldname'] . 'c" value="';
-		$gen .= '" /></p>' . "\n\n";
+		$gen .= '"' . _MD_DDFM_hint(_MD_DDFM_CONFIRMPASS . ' ' . $item['label']) . ' /></p>' . "\n\n";
 
 	}
 
@@ -556,7 +563,7 @@ function _MD_DDFM_gen_textarea($item) {
 	$gen = "";
 //	$gen .= '<p class="fieldwrap"><label for="' . $item['fieldname'] . '">' . $req_text . $item['label'] . '</label>' . "\n";
 	$gen .= '<p class="fieldwrap">';
-	$gen .= '<textarea class="' . $item['class'] . '" name="' . $item['fieldname'] . '" cols="20" rows="' . $item['rows'] . '" id="' . $item['fieldname'] . ' ">';
+	$gen .= '<textarea class="' . $item['class'] . '" name="' . $item['fieldname'] . '" cols="20" rows="' . $item['rows'] . '" id="' . $item['fieldname'] . '"' . _MD_DDFM_hint($item['label']) . '>';
 
 	if ($form_submitted) {
 		$gen .= _MD_DDFM_bsafe($form_input[$item['fieldname']]);
@@ -581,7 +588,7 @@ function _MD_DDFM_gen_widetextarea($item) {
 	$gen = "";
 //	$gen .= '<p class="fieldwrap"><label for="' . $item['fieldname'] . '" class="fmtextlblwide">' . $req_text . $item['label'] . '</label>' . "\n";
 	$gen .= '<p class="fieldwrap">';
-	$gen .= '<textarea class="' . $item['class'] . '" name="' . $item['fieldname'] . '" cols="20" rows="' . $item['rows'] . '" id="' . $item['fieldname'] . '">';
+	$gen .= '<textarea class="' . $item['class'] . '" name="' . $item['fieldname'] . '" cols="20" rows="' . $item['rows'] . '" id="' . $item['fieldname'] . '"' . _MD_DDFM_hint($item['label']) . '>';
 
 	if ($form_submitted) {
 		$gen .= _MD_DDFM_bsafe($form_input[$item['fieldname']]);
@@ -611,7 +618,7 @@ function _MD_DDFM_gen_verify($item) {
 	if (_MD_DDFM_check_gd_support()) {
 //		$gen .= '<p class="fieldwrap"><label for="fm_verify">' . $req_text . $item['label'] . '</label>' . "\n";
 	$gen .= '<p class="fieldwrap">';
-		$gen .= '<input class="'. $item['class'] . '" type="text" name="fm_verify" id="fm_verify" value="Digite o código abaixo" onfocus=\'if(this.value=="Digite o código abaixo"){this.value="";}\' onblur=\'if(this.value==""){this.value="Digite o código abaixo";}\' />' . "\n";
+		$gen .= '<input class="'. $item['class'] . '" type="text" name="fm_verify" id="fm_verify" value=""' . _MD_DDFM_hint(_MD_DDFM_MISSINGVER) . ' />' . "\n";
 		$gen .= '<img src="' . $script_path . '?v=1" alt="' . $item['label'] . '" title="' . $item['label'] . '" />';
 		$gen .= '</p>' . "\n\n";
 	}
