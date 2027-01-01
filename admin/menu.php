@@ -25,9 +25,9 @@
 //  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307 USA //
 //  ------------------------------------------------------------------------ //
 
-$module_handler =& xoops_gethandler('module');
-$xoopsModule =& XoopsModule::getByDirname('contato');
-$moduleInfo =& $module_handler->get($xoopsModule->getVar('mid'));
+$module_handler = xoops_gethandler('module');
+$xoopsModule = XoopsModule::getByDirname('contato');
+$moduleInfo = $module_handler->get($xoopsModule->getVar('mid'));
 $pathImageAdmin = $moduleInfo->getInfo('icons32');
 
 $adminmenu = array();

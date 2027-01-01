@@ -140,7 +140,7 @@ $auto_reply_message = '';
 // You can disable image verification, use the simple built-in method, or use ReCaptcha
 // If you use ReCaptcha, sign up for a free account at http://recaptcha.net and enter the codes below
 
-if ($xoopsModuleConfig['contato_anti_spam']==0) {
+if ((int)$xoopsModuleConfig['contato_anti_spam']==0) {
 	$antispam =  'off';
 	} 
 elseif
@@ -233,8 +233,6 @@ function _MD_DDFM_hex_to_rgb($h) {
 if (isset($_GET['v'])) {
 	if ($_GET['v'] == '1') {
 
-		$this_domain = preg_replace("/^www\./", "", $_SERVER['HTTP_HOST']);
-
 		// Choose image type
 		$type = '';
 		if (function_exists("imagegif")) {
@@ -254,7 +252,7 @@ if (isset($_GET['v'])) {
 		$ddfmcode = substr(strtoupper(md5(rand(0, 999999999))), 2, 5); 
 		$ddfmcode = str_replace("O", "A", $ddfmcode); // for clarity
 		$ddfmcode = str_replace("0", "B", $ddfmcode);
-		setcookie("ddfmcode", md5($ddfmcode), time()+3600, '/', '.' . $this_domain); 
+		$_SESSION['contato_ddfmcode'] = $ddfmcode; // no servidor: o visitante não consegue forjar
 
 		// Generate image
 		header("Content-type: image/" . $type);
@@ -323,7 +321,7 @@ function _MD_DDFM_is_valid_url($link) {
 		$documentpath .= "?" . $url_parts["query"];
 	}
 	$host = $url_parts["host"];
-	$port = $url_parts["port"];
+	$port = $url_parts["port"] ?? '';
 	if (empty($port)) 
 		$port = "80";
 	$socket = @fsockopen( $host, $port, $errno, $errstr, 30 );
@@ -332,7 +330,7 @@ function _MD_DDFM_is_valid_url($link) {
 	} else  {
 		fwrite ($socket, "HEAD ".$documentpath." HTTP/1.0\r\nHost: $host\r\nUser-Agent: DDFMVerify\r\n\r\n");
 		$http_response = fgets( $socket, 22 );
-		if (ereg("200 OK", $http_response, $regs)) {
+		if (strpos((string)$http_response, "200 OK") !== false) {
 			return(true);
 			fclose($socket);
 		} else {
@@ -351,7 +349,7 @@ function dd_is_valid_email($email) {
 
 /* Check for injection characters */
 function _MD_DDFM_injection_chars($s) {
-	return (eregi("\r", $s) || eregi("\n", $s) || eregi("%0a", $s) || eregi("%0d", $s)) ? TRUE : FALSE;
+	return preg_match('/\r|\n|%0a|%0d/i', $s) === 1;
 }
 
 
@@ -364,11 +362,7 @@ function _MD_DDFM_bsafe($input) {
 
 
 function _MD_DDFM_stripslashes($s) {
-	if (get_magic_quotes_gpc()) {
-		return stripslashes($s);
-	} else {
-		return $s;
-	}
+	return $s;
 }
 
 
@@ -449,7 +443,7 @@ function _MD_DDFM_send_mail($recipients, $sender_name, $sender_email, $email_sub
 	$headers .= 'Content-Type: multipart/mixed; boundary="' . $mime_boundary . '"';
 
 	$msg .= '--' . $mime_boundary . PHP_EOL;
-	$msg .= 'Content-Type: text/plain; charset="iso-8859-1"' . PHP_EOL;
+	$msg .= 'Content-Type: text/plain; charset="' . _CHARSET . '"' . PHP_EOL;
 	$msg .= 'Content-Transfer-Encoding: 8bit' . PHP_EOL . PHP_EOL;
 
 	$msg .= $email_msg . PHP_EOL . PHP_EOL;
@@ -964,7 +958,7 @@ function _MD_DDFM_gen_selrecip($item) {
 
 		for ($i = 0; $i < count($form_struct); $i++) {
 			foreach ($valid_keys as $k) {
-				if (!isset($form_struct[$i][$k])) $form_struct[$i][$k] = NULL;
+				if (!isset($form_struct[$i][$k])) $form_struct[$i][$k] = '';
 			}
 		}
 	
@@ -1000,8 +994,7 @@ function _MD_DDFM_gen_selrecip($item) {
 			$privatekey = $re_private_key;
 			$resp = recaptcha_check_answer ($privatekey,
                                 $_SERVER["REMOTE_ADDR"],
-                                $_POST["recaptcha_challenge_field"],
-                                $_POST["recaptcha_response_field"]);
+                                $_POST["g-recaptcha-response"] ?? '');
 			if (!$resp->is_valid) {
 				$errors[] = _MD_DDFM_INVALIDVER;
 			}
@@ -1158,15 +1151,17 @@ function _MD_DDFM_gen_selrecip($item) {
 
 							$errors[] = _MD_DDFM_MISSINGVER;
 
-						} else if (trim($_COOKIE["ddfmcode"]) == "") {
+						} else if (empty($_SESSION['contato_ddfmcode'])) {
 
 							$errors[] = _MD_DDFM_NOVERGEN;
 
-						} else if ($_COOKIE["ddfmcode"] != md5(strtoupper($t))) { 
+						} else if ($_SESSION['contato_ddfmcode'] !== strtoupper($t)) { 
 
 							$errors[] = _MD_DDFM_INVALIDVER;
 
 						} 
+
+						unset($_SESSION['contato_ddfmcode']); // cada código vale uma tentativa
 
 					}
 
@@ -1560,12 +1555,6 @@ function _MD_DDFM_gen_selrecip($item) {
 			}
 
 			if ($verify_method == 'recaptcha') {
-
-				$o .= "<script>
-				var RecaptchaOptions = {
-			    theme : 'white'
-				};
-				</script>";
 
 				@include_once('recaptchalib.php');
 				$publickey = $re_public_key;

@@ -30,7 +30,7 @@ if (!defined('XOOPS_ROOT_PATH')) {
 $moduleDirName = basename( dirname( __FILE__ ) ) ;
 
 $modversion['name'] = "Contato";
-$modversion['version'] = 0.5;
+$modversion['version'] = '0.6.0';
 $modversion['description'] = "Módulo de contato";
 $modversion['credits'] = "Dagon Design";
 $modversion['author'] = 'http://www.dagondesign.com/articles/secure-php-form-mailer-script/';
@@ -48,12 +48,12 @@ $modversion['icons32'] = 'Frameworks/moduleclasses/icons/32';
 //about
 $modversion["module_website_url"] = "http://www.sf.net/einsoft";
 $modversion["module_website_name"] = "Einsoft at sf.net";
-$modversion["release_date"] = "17/10/2011";
+$modversion["release_date"] = "2027/01/01";
 $modversion["module_status"] = "Beta";
 $modversion["author_website_url"] = "http://www.dagondesign.com/";
 $modversion["author_website_name"] = "Dagon Design";
-$modversion['min_php']='5.2';
-$modversion['min_xoops']="2.5";
+$modversion['min_php']='8.2.0';
+$modversion['min_xoops']="2.7.0";
 
 //Admin things
 $modversion['hasAdmin'] = 1;
@@ -96,7 +96,7 @@ $modversion["config"][$i]["title"]       	= "_MI_CONTATO_IMAGEVERIFICATION";
 $modversion["config"][$i]["description"] 	= "_MI_CONTATO_IMAGEVERIFICATIONDESC"; 
 $modversion["config"][$i]["formtype"]    	= "select"; 
 $modversion["config"][$i]["valuetype"]   	= "text";
-$modversion["config"][$i]["default"]     	= ""; 
+$modversion["config"][$i]["default"]     	= "0"; 
 $modversion['config'][$i]['options'] 		= array('_MI_CONTATO_OFF' => 0, '_MI_CONTATO_BASIC' => 1, '_MI_CONTATO_RECAPTCHA' => 2);
 $modversion["config"][$i]["category"]    	= "settings";
 $i++;

@@ -180,7 +180,7 @@ class ModuleAdmin
             break;
 
             case "php":
-                if (phpversion() < $value){
+                if (version_compare(phpversion(), $value, '<')){
                     $line .= "<span style='color : red; font-weight : bold;'><img src='" . $path . "off.png' >" . sprintf($text, $value, phpversion()) . "</span>\n";
                 }else{
                     $line .= "<span style='color : green;'><img src='" . $path . "on.png' >" . sprintf($text, $value, phpversion()) . "</span>\n";
@@ -188,10 +188,10 @@ class ModuleAdmin
                 break;
 
             case "xoops":
-                if (substr(XOOPS_VERSION, 0, 9) < $value){
-                    $line .= "<span style='color : red; font-weight : bold;'><img src='" . $path . "off.png' >" . sprintf($text, $value, substr(XOOPS_VERSION, 0, 9)) . "</span>\n";
+                if (version_compare(substr(XOOPS_VERSION, 6), $value, '<')){
+                    $line .= "<span style='color : red; font-weight : bold;'><img src='" . $path . "off.png' >" . sprintf($text, $value, substr(XOOPS_VERSION, 6)) . "</span>\n";
                 }else{
-                    $line .= "<span style='color : green;'><img src='" . $path . "on.png' >" . sprintf($text, $value, substr(XOOPS_VERSION, 0, 9)) . "</span>\n";
+                    $line .= "<span style='color : green;'><img src='" . $path . "on.png' >" . sprintf($text, $value, substr(XOOPS_VERSION, 6)) . "</span>\n";
                 }
                 break;
 
@@ -230,7 +230,7 @@ class ModuleAdmin
         $language = empty($language) ? $GLOBALS['xoopsConfig']['language'] : $language;
         $file = XOOPS_ROOT_PATH. "/modules/" . $this->_obj->getVar("dirname") . "/language/" . $language . "/changelog.txt";
         if ( is_readable( $file ) ){
-            $line .= utf8_encode(implode("<br />", file( $file ))) . "\n";
+            $line .= mb_convert_encoding(implode("<br />", file( $file )), "UTF-8", "ISO-8859-1") . "\n";
         }
         $line .= "</div>\n";
         $line .= "</fieldset>\n";
