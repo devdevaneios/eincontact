@@ -766,6 +766,13 @@ function _MD_DDFM_gen_radio($item) {
 
 
 
+// Opções da lista, com os espaços do jeito que o navegador envia: aparados e sem repetição
+function _MD_DDFM_options($data) {
+	return array_map('trim', explode(',', preg_replace('/[ \t\r\n\f]+/', ' ', $data)));
+}
+
+
+
 function _MD_DDFM_gen_select($item) {
 
 	//	type=select|class=|label=|fieldname=|multi=(TRUEFALSE)|data=
@@ -773,7 +780,7 @@ function _MD_DDFM_gen_select($item) {
 
 	global $form_submitted, $form_input, $show_required;
 
-	$req_text = (($show_required) && ($item['req'] == 'true')) ? '<span class="required">' . _MD_DDFM_REQUIREDTAG . '</span> ' : '';
+	$req_text = (($show_required) && (strtolower($item['req']) == 'true')) ? '<span class="required">' . _MD_DDFM_REQUIREDTAG . '</span> ' : '';
 
 	$multi = strtolower($item['multi']) == 'true';
 	$chosen = $form_submitted ? (array)$form_input[$item['fieldname']] : array();
@@ -783,7 +790,7 @@ function _MD_DDFM_gen_select($item) {
 
 	$og = FALSE;
 
-	foreach (array_map('trim', explode(",", $item['data'])) as $option) {
+	foreach (_MD_DDFM_options($item['data']) as $option) {
 
 		if (substr($option, 0, 1) == '#') {
 
@@ -1200,10 +1207,10 @@ function _MD_DDFM_gen_selrecip($item) {
 					// Com uma escolha só, a primeira opção é o aviso ("Escolha") e não vale como resposta
 
 					$multi = strtolower($fs['multi']) == 'true';
-					$options = array_values(array_filter(array_map('trim', explode(",", $fs['data'])), fn($o) => substr($o, 0, 1) != '#'));
+					$options = array_values(array_filter(_MD_DDFM_options($fs['data']), fn($o) => substr($o, 0, 1) != '#'));
 
 					$t = $form_input[$fs['fieldname']];
-					$chosen = array_filter((array)$t, fn($v) => $v !== '' && ($multi || $v !== $options[0]));
+					$chosen = array_filter((array)$t, fn($v) => $v !== '' && ($multi || $v !== ($options[0] ?? '')));
 					$unknown = array_filter($chosen, fn($v) => !in_array($v, $options, true));
 
 					if ($unknown || (!$multi && is_array($t))) {
@@ -1217,7 +1224,7 @@ function _MD_DDFM_gen_selrecip($item) {
 
 					}
 
-					$t = implode(', ', $chosen);
+					$t = implode(', ', array_unique($chosen));
 
 					$csv .= str_replace($save_delimiter, ' ', $t) . $save_delimiter;
 					$mail_message .= $fs['label'] . $msg_field_sep . $t . $msg_field_line_end;
